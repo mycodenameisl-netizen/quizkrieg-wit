@@ -47,10 +47,11 @@ button.opt{cursor:pointer}button.opt:active{transform:translateY(5px);box-shadow
 .pod div{width:clamp(90px,22vw,220px);border-radius:20px 20px 0 0;text-align:center;padding:14px 6px;font:700 clamp(18px,2.6vw,32px) Fredoka;color:#141226}
 .pod small{display:block;font-size:.7em;opacity:.8}
 .big{font-size:clamp(34px,8vw,80px);line-height:1.1}
+#mt{position:fixed;top:10px;right:10px;z-index:9;border:0;border-radius:99px;background:var(--bg2);color:#fff;font-size:20px;width:44px;height:44px;cursor:pointer;box-shadow:0 4px 0 #0e0c1f}
 @media(max-width:700px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
-<body><div id="app"></div>
+<body><button id="mt" aria-label="Toggle sound"></button><div id="app"></div>
 <script>
 const DB='https://quizkrieg-wit-1a20c-default-rtdb.firebaseio.com',PREFIX='AQ.Ab8RN6Ja1mMiY6y-pimtBLs8v6-z7w2DMa0dALUBkcEfnG',T=35;
 const $=s=>document.querySelector(s),app=$('#app'),L='ABCD',COL=['coral','blue','mint','purple'];
@@ -62,35 +63,80 @@ let KEY='',G={},skip=()=>{};
 const wait=ms=>new Promise(r=>{skip=r;if(isFinite(ms))setTimeout(r,ms)});
 const BAD=/\b(football|footballer|soccer|world cup|premier league|fifa|uefa|la liga|bundesliga|champions league|goalkeeper|striker|midfielder|fc|f\.c\.)\b/i;
 
+/* ---------- sound (WebAudio, no files) ---------- */
+let ac,mute=store('qw_m')==='1';
+const SND={tap:[[660,0,.07]],start:[[392,0,.09],[587,.1,.14]],tick:[[880,0,.05,'square']],ok:[[523,0,.1],[659,.1,.1],[784,.2,.22]],bad:[[196,0,.18,'sawtooth'],[147,.16,.28,'sawtooth']],win:[[523,0,.14],[659,.14,.14],[784,.28,.14],[1047,.42,.4]]};
+const AC=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()};
+function snd(n){if(mute||!SND[n])return;try{AC();SND[n].forEach(([f,t,d,w])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=w||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.18,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d+.02)})}catch(e){}}
+addEventListener('pointerdown',()=>{try{AC()}catch(e){}});
+const mt=$('#mt'),paintM=()=>mt.textContent=mute?'🔇':'🔊';paintM();mt.onclick=()=>{mute=!mute;store('qw_m',mute?'1':'0');paintM()};
+
 /* ---------- AI game director (hidden) ---------- */
 const SYS=`You are the secret director of a live party trivia game. Write ONE multiple-choice question per request. Reply with JSON only: {"question":string,"options":[4 strings],"correct":0-3,"topic":string}.
-Rules: exactly one correct answer, believable distractors, vary the correct index, question under 28 words, options under 9 words. Never mention or hint at any player. Never repeat or closely paraphrase a question already asked. Silently correct misspelled interests (e.g. "taretino movies" = Quentin Tarantino films).
+Rules: exactly one correct answer, believable distractors, vary the correct index, question under 28 words, options under 9 words. Suit a UK pub-quiz audience. Never mention or hint at any player. Never repeat or closely paraphrase a question already asked. Silently correct misspelled interests (e.g. "taretino movies" = Quentin Tarantino films).
 ABSOLUTE RULE: no questions about football/soccer, clubs, leagues, World Cup, managers or footballers, even if a player lists it as an interest. Pick another topic instead.
-DIFFICULTY: Round 1 is balanced "Mid" pub-quiz level. If players have mostly been scoring correct answers, raise difficulty. If they are getting answers wrong or holding back, lower it to accessible trivia.
-STEALTH CATCH-UP: Lean toward a secret interest of a trailing player (lower rank/score), or move from a sub-topic they answered correctly to an adjacent one (e.g. correct on Henry VIII -> later Tudor England). Give the runaway leader a tougher angle or a blind spot (topics they have missed or never listed). Rotate across players so everyone gets a turn.`;
-async function gemini(prompt,m){
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:1}})});
+DIFFICULTY: follow the target difficulty in the request (Easy = accessible trivia, Mid = balanced pub quiz, Hard = tough).
+STEALTH CATCH-UP: every request ends with a ROUND DIRECTIVE saying which topic to use. Follow it exactly. Never dwell on a subject: avoid the recently used topics listed. For adjacent topics, move sideways from a sub-topic a trailing player got right (Henry VIII -> Tudor England). Give a runaway leader a slightly tougher angle.`;
+async function gemini(prompt,m,sys=SYS){
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:1}})});
  const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||'Gemini error '+r.status);
  return JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,''));
 }
-function brief(){
- const rk=[...G.players].sort((a,b)=>b.score-a.score);
- const dos=rk.map((p,i)=>`Player rank ${i+1}, score ${p.score}. Secret interests: ${p.topics.join(', ')}. History: ${p.hist.map(h=>`[${h.q.slice(0,80)} (${h.t}) -> ${h.res}]`).join(' ')||'none yet'}`).join('\n');
- return `Round ${G.round+1} of ${G.total}.${G.round?'':' Start at balanced Mid difficulty.'}\nSecret player dossier:\n${dos}\nQuestions already asked:\n${G.used.map(u=>'- '+u).join('\n')||'none'}`;
+const SEEDS=[
+ {question:'What is the capital city of Australia?',options:['Sydney','Canberra','Melbourne','Perth'],correct:1,topic:'Geography'},
+ {question:"Which element has the chemical symbol 'Au'?",options:['Silver','Argon','Gold','Aluminium'],correct:2,topic:'Science'},
+ {question:'Who painted the Mona Lisa?',options:['Michelangelo','Raphael','Leonardo da Vinci','Botticelli'],correct:2,topic:'Art'},
+ {question:'In which year did the Titanic sink?',options:['1898','1905','1921','1912'],correct:3,topic:'History'}];
+const CATS=['Geography','Science','Film','Music','History','Food & drink','Literature','Art','Animals','Space','Technology','Mythology','Nature','Inventions','Television','Architecture','The human body','Pop culture','Words & language','Transport'];
+function plan(r){
+ if(G.plans[r])return G.plans[r];let p;
+ if(r%3===1){
+  G.tq=G.tq||G.players.flatMap(pl=>pl.topics.map(t=>({pl,t,last:-9})));
+  const rk=[...G.players].sort((a,b)=>a.score-b.score),lead=rk[rk.length-1];
+  const c=[...G.tq].sort((a,b)=>a.last-b.last||rk.indexOf(a.pl)-rk.indexOf(b.pl))[0];c.last=r;
+  p={text:c.pl.score<lead.score?`INTEREST ROUND. Write a question on a topic SIMILAR or ADJACENT to "${c.t}" (a neighbouring subject, not that exact one; fix any spelling).`:`INTEREST ROUND. Write a question about "${c.t}" (fix any spelling).`,words:c.t.toLowerCase().split(/\W+/).filter(w=>w.length>3)};
+ }else{
+  if(!G.bag||!G.bag.length)G.bag=[...CATS].sort(()=>Math.random()-.5);
+  const cat=G.bag.pop();p={text:`GENERAL ROUND. Ignore all player interests. Category: ${cat}. Pick a fresh, specific angle.`,words:[]};
+ }
+ return G.plans[r]=p;
 }
-const valid=q=>q&&q.question&&Array.isArray(q.options)&&q.options.length==4&&[0,1,2,3].includes(Number(q.correct))&&!BAD.test(q.question+' '+q.options.join(' '))&&!G.used.includes(q.question);
-let POOL=[];
-async function backupQ(){
- if(POOL.length<3){const j=await(await fetch('https://opentdb.com/api.php?amount=50&type=multiple&encode=url3986')).json();
-  POOL=POOL.concat((j.results||[]).map(x=>{const d=decodeURIComponent,a=[...x.incorrect_answers,x.correct_answer].map(d),c=d(x.correct_answer);a.sort(()=>Math.random()-.5);return{question:d(x.question),options:a,correct:a.indexOf(c),topic:d(x.category)}}))}
- const w=new Set(G.players.flatMap(p=>p.topics).join(' ').toLowerCase().split(/\W+/).filter(s=>s.length>3));
- const ok=POOL.filter(q=>valid(q)),hit=ok.filter(q=>(q.question+' '+q.topic).toLowerCase().split(/\W+/).some(s=>w.has(s)));
- const q=(hit.length?hit:ok)[Math.random()*(hit.length||ok.length)|0];
- if(!q)throw new Error('Backup pool empty');
- POOL=POOL.filter(x=>x!==q);return q}
-async function genQ(){let last;const M=['gemini-3.5-flash-lite','gemini-flash-latest'];for(let i=0;i<4;i++){try{const q=await gemini(brief(),M[i%2]);q.correct=Number(q.correct);if(valid(q))return q}catch(e){last=e}await sleep(1500*(i+1))}
- try{return await backupQ()}catch(e){}
+function brief(r){
+ const pl=plan(r),rk=[...G.players].sort((a,b)=>b.score-a.score);
+ const dos=rk.map((p,i)=>`Player rank ${i+1}, score ${p.score}. Secret interests: ${p.topics.join(', ')}. History: ${p.hist.slice(-8).map(h=>`[${h.q.slice(0,70)} (${h.t}) -> ${h.res}]`).join(' ')||'none yet'}`).join('\n');
+ return `Round ${r+1} of ${G.total}. Target difficulty: ${['','Easy','Mid','Hard'][G.diff]}.\nROUND DIRECTIVE: ${pl.text}\nRecently used topics (avoid): ${G.recent.join(', ')||'none'}\nSecret player dossier:\n${dos}\nQuestions already asked:\n${G.used.map(u=>'- '+u).join('\n')||'none'}`;
+}
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,'').split(' ').filter(w=>w.length>3);
+const same=(a,b)=>{const A=new Set(norm(a)),B=norm(b);return B.length>0&&B.filter(w=>A.has(w)).length/Math.max(A.size,B.length)>.8};
+const valid=q=>q&&q.question&&Array.isArray(q.options)&&q.options.length==4&&[0,1,2,3].includes(Number(q.correct))&&!BAD.test(q.question+' '+q.options.join(' '))&&!G.used.some(u=>same(u,q.question));
+
+/* hard-to-load: AI questions, generated in the background one round ahead */
+async function genAI(r){let last;const M=['gemini-3.5-flash-lite','gemini-flash-latest'];
+ for(let i=0;i<3;i++){try{const q=await gemini(brief(r),M[i%2]);q.correct=Number(q.correct);if(valid(q))return q}catch(e){last=e}await sleep(1200*(i+1))}
  throw last||new Error('No usable question came back')}
+function prefetch(){if(G.ai)return;const a=G.ai={q:null};a.p=genAI(G.round).then(q=>{a.q=q},()=>setTimeout(()=>{if(G.ai===a)G.ai=null},4000))}
+
+/* easy-to-load: Open Trivia DB pool, vetted by the AI in the background */
+let POOL=[],plBusy=false;
+async function loadPool(){if(plBusy)return;plBusy=true;
+ try{const j=await(await fetch('https://opentdb.com/api.php?amount=50&type=multiple&encode=url3986')).json();
+  const a=(j.results||[]).map(x=>{const d=decodeURIComponent,o=[...x.incorrect_answers,x.correct_answer].map(d),c=d(x.correct_answer);o.sort(()=>Math.random()-.5);return{question:d(x.question),options:o,correct:o.indexOf(c),topic:d(x.category)}});
+  POOL=POOL.concat(a);curate(a)}catch(e){}
+ plBusy=false}
+async function curate(a){try{
+ const r=await gemini('Rate these trivia questions for a UK pub-quiz party game.\n'+a.map((q,i)=>`${i}: ${q.question} | answer: ${q.options[q.correct]}`).join('\n'),'gemini-3.5-flash-lite','You vet trivia questions. Reply with JSON only: an array of {"i":index,"ok":boolean,"d":1|2|3}. ok=false if the question is unclear, ambiguous, outdated, wrong, too US-specific, or about football/soccer. d is difficulty: 1 easy, 2 medium, 3 hard.');
+ (Array.isArray(r)?r:[]).forEach(o=>{const q=a[o.i];if(q){q.ok=o.ok!==false;q.d=Number(o.d)||2}})}catch(e){}}
+function poolQ(r){
+ if(POOL.length<8)loadPool();
+ const pl=plan(r),sc=q=>(q.ok?2:0)+(q.d===G.diff?2:q.d?0:1)+(pl.words.length&&(q.question+' '+q.topic).toLowerCase().split(/\W+/).some(w=>pl.words.includes(w))?3:0)-(G.recent.includes(q.topic)?3:0)+Math.random();
+ const c=POOL.filter(q=>q.ok!==false&&valid(q)).map(q=>[sc(q),q]).sort((a,b)=>b[0]-a[0])[0];
+ if(c){POOL=POOL.filter(x=>x!==c[1]);return c[1]}}
+/* what plays next: AI-ready > pool > seeds, so nobody waits */
+async function getQ(){
+ const r=G.round,a=G.ai;
+ if(a&&a.q){G.ai=null;if(valid(a.q))return a.q}
+ const take=()=>{while(G.seeds.length){const s=G.seeds.shift();if(valid(s))return s}};
+ return(r===0&&take())||poolQ(r)||take()||genAI(r)}
 
 /* ---------- screens ---------- */
 function home(){scr(`<div class="c"><div class="logo">Quizkrieg <span>Wit</span></div><p class="tag">Better Think Quick.</p></div>
@@ -108,7 +154,7 @@ function setup(solo){
  $('#go').onclick=()=>{
   const raw=$('#k').value.trim(),e=$('#e');if(!raw)return e.textContent='Enter the key ending (or a full key).';
   KEY=raw.length>4?raw:PREFIX+raw;store('qw_k',raw);store('qw_r',R);
-  G={solo,total:R,round:0,used:[],players:[],next:null};
+  G={solo,total:R,round:0,used:[],players:[],next:null};loadPool();
   if(solo){const nm=$('#nm').value.trim(),tp=[...document.querySelectorAll('.tp')].map(i=>i.value.trim());
    if(!nm||tp.some(t=>!t))return e.textContent='Add your name and all 3 topics.';
    G.players=[{id:'solo',name:nm,topics:tp,score:0,hist:[]}];run()}else lobby();
@@ -129,49 +175,51 @@ async function lobby(){
  $('#st').onclick=()=>{clearInterval(G.poll);run()};
 }
 
-const pub=o=>G.solo?0:db(`rooms/${G.code}/pub`,'PUT',o).catch(()=>{});
+let pq=Promise.resolve();
+const pub=o=>{if(!G.solo)pq=pq.then(()=>db(`rooms/${G.code}/pub`,'PUT',o)).catch(()=>{})};
 const board=()=>[...G.players].sort((a,b)=>b.score-a.score).map(p=>({id:p.id,name:p.name,score:p.score,d:G.deltas?G.deltas[p.id]:0}));
-const fail=e=>new Promise(r=>{scr(`<div class="card c"><h2>Question machine hiccup</h2><p class="err">${esc(e.message)}</p><p class="mute">Gemini may be busy, or the key may be wrong. Try again in a moment.</p><br><button class="btn" id="rt">Try again</button></div>`);$('#rt').onclick=r});
+const fail=async e=>{scr(`<div class="card c"><h2>Warming up the question machine…</h2><p class="mute">${esc(e.message)}</p></div>`);await sleep(3000)};
 
 async function run(){
+ Object.assign(G,{round:0,used:[],recent:[],accs:[],diff:2,plans:{},ai:null,seeds:[...SEEDS].sort(()=>Math.random()-.5)});
  while(G.round<G.total){
-  scr(`<div class="c"><h2 class="big" style="color:var(--y)">Get ready…</h2></div>`);pub({status:'loading'});
-  let q;for(;;){try{q=G.next?await G.next:await genQ();break}catch(e){G.next=null;await fail(e)}}
-  G.next=null;G.round++;await playRound(q);await reveal(q);
+  let q;const sl=setTimeout(()=>scr(`<div class="c"><h2 class="big" style="color:var(--y)">Get ready…</h2></div>`),400);
+  for(;;){try{q=await getQ();break}catch(e){clearTimeout(sl);await fail(e)}}
+  clearTimeout(sl);G.round++;await playRound(q);await reveal(q);
  }
  final();
 }
 
 function playRound(q){return new Promise(res=>{
- const t0=Date.now();G.ans={};let done=false,tk,pl;
+ const t0=Date.now();G.ans={};G.used.push(q.question);let done=false,tk,pl,ls=99;
  const fin=()=>{if(done)return;done=true;clearInterval(tk);clearInterval(pl);res()};
  pub({status:'question',round:G.round,total:G.total,q:{text:q.question,options:q.options}});
  scr(`<div class="top"><span>Round ${G.round} of ${G.total}</span><span id="cnt"></span></div><div class="bar"><i id="bar"></i></div><div class="q">${esc(q.question)}</div>
  <div class="grid">${q.options.map((o,i)=>G.solo?`<button class="opt ${COL[i]}" data-i="${i}"><b>${L[i]}</b>${esc(o)}</button>`:`<div class="opt ${COL[i]}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div>
  ${G.solo?'<div class="c"><button class="btn g sm" id="hold">Hold back (0 points)</button></div>':''}`);
+ snd('start');prefetch();
  const cnt=()=>{if(!G.solo)$('#cnt').textContent=Object.keys(G.ans).length+' / '+G.players.length+' answered'};cnt();
- if(G.solo){document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{G.ans.solo=+b.dataset.i;fin()});$('#hold').onclick=()=>{G.ans.solo=-1;fin()}}
- tk=setInterval(()=>{const e=(Date.now()-t0)/1000,bar=$('#bar');if(bar){bar.style.width=Math.max(0,100-e/T*100)+'%';bar.classList.toggle('hot',T-e<=8)}if(e>=T)fin()},100);
+ if(G.solo){document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{snd('tap');G.ans.solo=+b.dataset.i;fin()});$('#hold').onclick=()=>{G.ans.solo=-1;fin()}}
+ tk=setInterval(()=>{const e=(Date.now()-t0)/1000,bar=$('#bar'),rem=T-e;if(bar){bar.style.width=Math.max(0,100-e/T*100)+'%';bar.classList.toggle('hot',rem<=8)}if(rem<=8&&rem>0&&Math.ceil(rem)!==ls){ls=Math.ceil(rem);snd('tick')}if(e>=T)fin()},100);
  if(!G.solo)pl=setInterval(async()=>{try{const a=await db(`rooms/${G.code}/ans`)||{};for(const id in a)if(a[id].r===G.round)G.ans[id]=a[id].c;cnt();if(G.players.every(p=>G.ans[p.id]!==undefined))fin()}catch(e){}},1000);
 })}
 
 async function reveal(q){
- G.deltas={};
+ G.deltas={};let n=0;
  G.players.forEach(p=>{const c=G.ans[p.id];let d=0,res='held back';
-  if(c!==undefined&&c>=0){if(c===q.correct){d=10;res='correct'}else{d=-3;res='wrong, chose "'+q.options[c]+'"'}}
+  if(c!==undefined&&c>=0){if(c===q.correct){d=10;res='correct';n++}else{d=-3;res='wrong, chose "'+q.options[c]+'"'}}
   p.score+=d;G.deltas[p.id]=d;p.hist.push({q:q.question,t:q.topic||'general',res})});
- G.used.push(q.question);
+ G.accs.push(n/G.players.length);const av=G.accs.slice(-2).reduce((a,b)=>a+b,0)/Math.min(2,G.accs.length);G.diff=av>=.7?3:av<=.3?1:2;
+ G.recent=[...G.recent,q.topic||''].slice(-6);
  pub({status:'reveal',round:G.round,total:G.total,correct:q.correct,scores:board()});
- G.next=genQ();G.next.catch(()=>{});
- const last=G.round>=G.total;
+ snd(n?'ok':'bad');
  scr(`<div class="top"><span>Round ${G.round} of ${G.total}</span></div><div class="q" style="font-size:clamp(22px,3vw,38px)">${esc(q.question)}</div>
  <div class="grid">${q.options.map((o,i)=>`<div class="opt ${COL[i]} ${i==q.correct?'right':'dim'}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div>
- <div class="lb">${board().map((p,i)=>`<div class="lbr"><span class="rk">${i+1}</span><span class="n">${esc(p.name)}</span><span class="d ${p.d>0?'pos':p.d<0?'neg':'zero'}">${p.d>0?'+':''}${p.d}</span><span>${p.score}</span></div>`).join('')}</div>
- <div class="c"><button class="btn sm ${G.solo?'m':'g'}" onclick="skip()">${last?'See final results':'Next question'}</button></div>`);
- await wait(G.solo?Infinity:9000);
+ <div class="lb">${board().map((p,i)=>`<div class="lbr"><span class="rk">${i+1}</span><span class="n">${esc(p.name)}</span><span class="d ${p.d>0?'pos':p.d<0?'neg':'zero'}">${p.d>0?'+':''}${p.d}</span><span>${p.score}</span></div>`).join('')}</div>`);
+ await wait(7000);
 }
 
-function final(){
+function final(){snd('win');
  const b=board(),cols=['var(--y)','#d6d6e7','#e08a45'],ord=[1,0,2].filter(i=>b[i]);
  pub({status:'final',round:G.total,scores:b});
  scr(`<div class="c"><h2 class="big" style="color:var(--y)">${b.length>1?esc(b[0].name)+' wins!':'Final score'}</h2></div>
@@ -193,13 +241,13 @@ function phone(code){
   const k=s.status+(s.round||'');if(k===key)return;key=k;clearInterval(pt);
   if(s.status==='lobby')scr(msg(`You're in, ${esc(me.name)}!`,'Watch the TV. The host will start the game.'));
   else if(s.status==='loading')scr(msg('Get ready…','Next question is on its way.'));
-  else if(s.status==='question'){myC=null;const t0=Date.now();
+  else if(s.status==='question'){snd('start');myC=null;const t0=Date.now();
    scr(`<div class="top"><span>Round ${s.round} of ${s.total}</span></div><div class="bar"><i id="bar"></i></div><div class="pad">${COL.map((c,i)=>`<button class="opt ${c}" data-i="${i}">${L[i]}</button>`).join('')}</div><button class="btn g" id="hold">Hold back (0 points)</button>`);
    pt=setInterval(()=>{const e=(Date.now()-t0)/1000,b=$('#bar');if(b){b.style.width=Math.max(0,100-e/T*100)+'%';b.classList.toggle('hot',T-e<=8)}},100);
-   const send=c=>{myC=c;db(`rooms/${code}/ans/${me.id}`,'PUT',{r:s.round,c}).catch(()=>{});scr(msg(c<0?'Holding back':'Locked in: '+L[c],'Eyes on the TV.'))};
+   const send=c=>{snd('tap');myC=c;db(`rooms/${code}/ans/${me.id}`,'PUT',{r:s.round,c}).catch(()=>{});scr(msg(c<0?'Holding back':'Locked in: '+L[c],'Eyes on the TV.'))};
    document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>send(+b.dataset.i));$('#hold').onclick=()=>send(-1);}
   else if(s.status==='reveal'){const sc=s.scores||[],i=sc.findIndex(p=>p.id===me.id),m=sc[i]||{d:0,score:0};
-   const ok=m.d>0,txt=m.d>0?'Correct!':m.d<0?'Wrong':'Held back';
+   snd(m.d>0?'ok':m.d<0?'bad':'tap');const ok=m.d>0,txt=m.d>0?'Correct!':m.d<0?'Wrong':'Held back';
    scr(`<div class="card c"><h2 class="big ${m.d>0?'pos':m.d<0?'neg':'zero'}">${txt}</h2><div class="big">${m.d>0?'+':''}${m.d}</div><p class="mute">Answer was ${L[s.correct]}. You have ${m.score} pts, ranked ${i+1} of ${sc.length}.</p></div>`)}
   else if(s.status==='final'){const sc=s.scores||[],i=sc.findIndex(p=>p.id===me.id);
    scr(msg(i==0?'You won!':'Game over',`You finished ${i+1} of ${sc.length} with ${(sc[i]||{}).score} pts.`));
