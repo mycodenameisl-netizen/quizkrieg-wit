@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quizkrieg Wit — Better Think Quick.</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #141226; --card: #211E3D; --card-light: #2D2952; --text: #FFFDF7; --muted: #B8B3D8;
+      --yellow: #FFD23F; --yellow-dark: #C99A00; --coral: #FF5964; --coral-dark: #B82530;
+      --mint: #06D6A0; --mint-dark: #038C68; --blue: #38B6FF; --blue-dark: #1577B5;
+      --purple: #9B5DE5; --purple-dark: #632CA6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #26214D 0%, var(--bg) 75%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 16px; overflow-x: hidden;
+    }
+    h1, h2, h3, .groovy-font { font-family: 'Fredoka', sans-serif; letter-spacing: 0.5px; }
+    .logo-title {
+      font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; text-align: center;
+      color: var(--yellow); text-shadow: 0 5px 0 var(--coral-dark), 0 10px 20px rgba(0,0,0,0.45); line-height: 1.05;
+    }
+    .logo-sub {
+      font-family: 'Fredoka', sans-serif; font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+      color: var(--mint); text-align: center; margin-top: 6px; margin-bottom: 24px; font-weight: 600;
+    }
+    .container {
+      width: 100%; max-width: 960px; background: var(--card); border: 3px solid #3B366B;
+      border-radius: 28px; padding: clamp(18px, 4vw, 34px);
+      box-shadow: 0 14px 0 #0D0B1A, 0 22px 40px rgba(0,0,0,0.5);
+    }
+    .btn-3d {
+      font-family: 'Fredoka', sans-serif; font-size: 1.2rem; font-weight: 700; border: none;
+      border-radius: 18px; padding: 16px 26px; cursor: pointer; color: #141226; background: var(--yellow);
+      box-shadow: 0 6px 0 var(--yellow-dark), 0 10px 18px rgba(0,0,0,0.3);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-align: center; width: 100%;
+    }
+    .btn-3d:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--yellow-dark); }
+    .btn-3d:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-mint { background: var(--mint); box-shadow: 0 6px 0 var(--mint-dark); color: #0B1F19; }
+    .btn-mint:active:not(:disabled) { box-shadow: 0 1px 0 var(--mint-dark); }
+    .btn-coral { background: var(--coral); box-shadow: 0 6px 0 var(--coral-dark); color: #FFF; }
+    .btn-coral:active:not(:disabled) { box-shadow: 0 1px 0 var(--coral-dark); }
+    .btn-blue { background: var(--blue); box-shadow: 0 6px 0 var(--blue-dark); color: #0A1D2B; }
+    .btn-blue:active:not(:disabled) { box-shadow: 0 1px 0 var(--blue-dark); }
+    .btn-purple { background: var(--purple); box-shadow: 0 6px 0 var(--purple-dark); color: #FFF; }
+    .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 var(--purple-dark); }
+    .input-group { margin-bottom: 16px; text-align: left; }
+    label { display: block; font-weight: 700; font-size: 0.92rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="password"], select {
+      width: 100%; background: #151229; border: 3px solid #3D3770; border-radius: 14px;
+      padding: 14px 16px; color: #FFF; font-size: 1.05rem; font-family: inherit; font-weight: 600; outline: none;
+    }
+    input:focus { border-color: var(--yellow); }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: center; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    .qr-box {
+      background: #FFF; padding: 18px; border-radius: 22px; display: inline-flex;
+      flex-direction: column; align-items: center; box-shadow: 0 8px 0 #B8B3D8; margin: 0 auto;
+    }
+    .room-code-badge {
+      background: var(--purple); color: #FFF; font-family: 'Fredoka', sans-serif; font-size: 2.1rem;
+      padding: 6px 22px; border-radius: 14px; letter-spacing: 4px; margin-top: 12px; box-shadow: 0 4px 0 var(--purple-dark);
+    }
+    .player-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .player-chip {
+      background: var(--card-light); border: 2px solid var(--mint); padding: 10px 16px;
+      border-radius: 99px; font-weight: 700; display: flex; align-items: center; gap: 8px; font-size: 1rem;
+    }
+    .timer-wrap {
+      width: 100%; background: #121024; border-radius: 99px; height: 22px; border: 3px solid #3B366B;
+      overflow: hidden; margin: 14px 0 20px; position: relative;
+    }
+    .timer-fill { height: 100%; background: linear-gradient(90deg, var(--mint), var(--yellow)); width: 100%; transition: width 0.25s linear; }
+    .timer-text { text-align: center; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; color: var(--yellow); }
+    .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+    @media (max-width: 640px) { .answers-grid { grid-template-columns: 1fr; } }
+    .ans-btn { text-align: left; justify-content: flex-start; padding: 18px 20px; font-size: 1.15rem; line-height: 1.3; }
+    .ans-btn.selected { outline: 5px solid #FFF; transform: translateY(3px); }
+    .ans-btn.correct-reveal { background: var(--mint) !important; color: #062119 !important; box-shadow: 0 6px 0 var(--mint-dark) !important; outline: 5px solid #FFF; }
+    .ans-btn.dimmed { opacity: 0.4; }
+    .topic-pill {
+      display: inline-block; background: var(--purple); color: #FFF; padding: 6px 16px; border-radius: 99px;
+      font-weight: 800; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+    }
+    .question-text { font-size: clamp(1.35rem, 3.2vw, 2rem); line-height: 1.3; margin-bottom: 10px; }
+    .score-row {
+      display: flex; justify-content: space-between; align-items: center; background: var(--card-light);
+      padding: 14px 20px; border-radius: 16px; margin-bottom: 10px; font-size: 1.15rem; font-weight: 800; border: 2px solid #3D3770;
+    }
+    .score-row.first { border-color: var(--yellow); background: rgba(255, 210, 63, 0.14); }
+    .delta-badge { font-size: 0.9rem; padding: 4px 10px; border-radius: 99px; margin-left: 10px; }
+    .delta-plus { background: var(--mint); color: #062119; }
+    .delta-minus { background: var(--coral); color: #FFF; }
+    .delta-zero { background: #4B4582; color: #FFF; }
+    .rules-strip { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; font-size: 0.88rem; font-weight: 700; color: var(--muted); }
+    .rules-strip span { background: #17142E; padding: 6px 12px; border-radius: 10px; border: 1px solid #332E5C; }
+    .error-banner { background: var(--coral); color: #FFF; padding: 12px 16px; border-radius: 12px; font-weight: 700; margin-bottom: 14px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="logo-title">QUIZKRIEG WIT</div>
+  <div class="logo-sub">Better Think Quick.</div>
+
+  <div class="container">
+    <div id="global-error" class="error-banner hidden"></div>
+
+    <!-- SCREEN 1: HOST SETUP -->
+    <div id="screen-setup">
+      <h2 style="margin-bottom: 8px; font-size: 1.7rem;">Host Setup</h2>
+      <p style="color: var(--muted); margin-bottom: 18px; font-size: 0.95rem;">
+        Paste your free keys once—your browser saves them privately on this device.
+      </p>
+      <div class="input-group">
+        <label>1. Google Gemini API Key (Powers the Trivia &amp; Stealth AI Director)</label>
+        <input type="password" id="cfg-gemini" placeholder="AIzaSy..." />
+      </div>
+      <div class="input-group">
+        <label>2. Firebase Realtime Database URL (Connects up to 10 Phones via QR)</label>
+        <input type="text" id="cfg-firebase" placeholder="https://firebasedatabase.app" />
+      </div>
+      <div class="input-group">
+        <label>Number of Rounds</label>
+        <select id="cfg-rounds">
+          <option value="8">8 Rounds (Quick Game ~7 mins)</option>
+          <option value="12" selected>12 Rounds (Standard ~10 mins)</option>
+          <option value="18">18 Rounds (Family Marathon ~15 mins)</option>
+        </select>
+      </div>
+      <div class="grid-2" style="margin-top: 20px;">
+        <button class="btn-3d btn-mint" onclick="startHostLobby()">📺 Host TV Room (2–10 Players)</button>
+        <button class="btn-3d btn-blue" onclick="startSoloSetup()">🕹️ Single-Player Mode</button>
+      </div>
+      <div class="rules-strip">
+        <span>✅ Correct: +10 pts</span>
+        <span>❌ Wrong: -3 pts</span>
+        <span>🤐 Hold / No Answer: 0 pts</span>
+        <span>⏱️ 35 Seconds</span>
+        <span>🚫 Strictly No Football</span>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: TV LOBBY -->
+    <div id="screen-tv-lobby" class="hidden">
+      <div class="grid-2">
+        <div style="text-align: center;">
+          <div class="qr-box">
+            <div id="qrcode"></div>
+            <div class="room-code-badge" id="display-room-code">ABCD</div>
+          </div>
+          <p style="margin-top: 12px; font-weight: 700; color: var(--yellow);">SCAN WITH PHONE CAMERA TO JOIN</p>
+          <p id="join-url-text" style="font-size: 0.72rem; color: var(--muted); word-break: break-all; margin-top: 4px;"></p>
+        </div>
+        <div>
