@@ -119,15 +119,11 @@
     <div id="screen-setup">
       <h2 style="margin-bottom: 8px; font-size: 1.7rem;">Host Setup</h2>
       <p style="color: var(--muted); margin-bottom: 18px; font-size: 0.95rem;">
-        Paste your free keys once—your browser saves them privately on this device.
+        Your database &amp; key prefix are pre-wired! Just enter the <strong>last 4 characters</strong> of your API key.
       </p>
       <div class="input-group">
-        <label>1. Google Gemini API Key (Powers the Trivia &amp; Stealth AI Director)</label>
-        <input type="password" id="cfg-gemini" placeholder="AIzaSy..." />
-      </div>
-      <div class="input-group">
-        <label>2. Firebase Realtime Database URL (Connects up to 10 Phones via QR)</label>
-        <input type="text" id="cfg-firebase" placeholder="https://firebasedatabase.app" />
+        <label>Last 4 Characters of Your Gemini API Key</label>
+        <input type="text" id="cfg-pin" maxlength="4" placeholder="4 chars" style="letter-spacing: 6px; font-size: 1.4rem; text-align: center;" />
       </div>
       <div class="input-group">
         <label>Number of Rounds</label>
@@ -138,7 +134,7 @@
         </select>
       </div>
       <div class="grid-2" style="margin-top: 20px;">
-        <button class="btn-3d btn-mint" onclick="startHostLobby()">📺 Host TV Room (2–10 Players)</button>
+        <button class="btn-3d btn-mint" id="btn-host-tv" onclick="startHostLobby()">📺 Host TV Room (2–10 Players)</button>
         <button class="btn-3d btn-blue" onclick="startSoloSetup()">🕹️ Single-Player Mode</button>
       </div>
       <div class="rules-strip">
@@ -162,3 +158,5 @@
           <p id="join-url-text" style="font-size: 0.72rem; color: var(--muted); word-break: break-all; margin-top: 4px;"></p>
         </div>
         <div>
+          <h2 style="font-size: 1.6rem; margin-bottom: 6px;">Players in Lobby (<span id="player-count">0</span>/10)</h2>
+          <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 12px;">
