@@ -56,7 +56,7 @@
     .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 var(--purple-dark); }
     .input-group { margin-bottom: 16px; text-align: left; }
     label { display: block; font-weight: 700; font-size: 0.92rem; color: var(--muted); margin-bottom: 6px; }
-    input[type="text"], input[type="password"], select {
+    input[type="text"], select {
       width: 100%; background: #151229; border: 3px solid #3D3770; border-radius: 14px;
       padding: 14px 16px; color: #FFF; font-size: 1.05rem; font-family: inherit; font-weight: 600; outline: none;
     }
@@ -115,7 +115,6 @@
   <div class="container">
     <div id="global-error" class="error-banner hidden"></div>
 
-    <!-- SCREEN 1: HOST SETUP -->
     <div id="screen-setup">
       <h2 style="margin-bottom: 8px; font-size: 1.7rem;">Host Setup</h2>
       <p style="color: var(--muted); margin-bottom: 18px; font-size: 0.95rem;">
@@ -134,8 +133,8 @@
         </select>
       </div>
       <div class="grid-2" style="margin-top: 20px;">
-        <button class="btn-3d btn-mint" id="btn-host-tv" onclick="startHostLobby()">📺 Host TV Room (2–10 Players)</button>
-        <button class="btn-3d btn-blue" onclick="startSoloSetup()">🕹️ Single-Player Mode</button>
+        <button type="button" class="btn-3d btn-mint" id="btn-host-tv">📺 Host TV Room (2–10 Players)</button>
+        <button type="button" class="btn-3d btn-blue" id="btn-solo-mode">🕹️ Single-Player Mode</button>
       </div>
       <div class="rules-strip">
         <span>✅ Correct: +10 pts</span>
@@ -146,7 +145,6 @@
       </div>
     </div>
 
-    <!-- SCREEN 2: TV LOBBY -->
     <div id="screen-tv-lobby" class="hidden">
       <div class="grid-2">
         <div style="text-align: center;">
@@ -160,3 +158,5 @@
         <div>
           <h2 style="font-size: 1.6rem; margin-bottom: 6px;">Players in Lobby (<span id="player-count">0</span>/10)</h2>
           <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 12px;">
+            Everyone enters 3 <strong>secret</strong> topics on their phone. Nobody sees what anyone else picked!
+          </p>
