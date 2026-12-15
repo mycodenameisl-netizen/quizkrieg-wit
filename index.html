@@ -1,57 +1,61 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quizkrieg Wit – Better Think Quick</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<title>Family Christmas Quiz – Better Think Quick</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
-:root{--bg:#141226;--bg2:#211E3D;--y:#FFD23F;--m:#06D6A0;--c:#FF5964;--b:#38B6FF;--p:#9B5DE5;--mute:#a9a5d1}
+:root{--bg:#0b2e1f;--bg2:#14472f;--y:#ffcf33;--m:#22b573;--c:#e5233a;--b:#3aa6ff;--p:#e83fa0;--mute:#b9d9c6}
 *{box-sizing:border-box;margin:0}
-body{background:radial-gradient(circle at 15% 0,#2d2760,var(--bg) 60%) fixed;min-height:100vh;color:#fff;font:500 clamp(16px,1.6vw,20px)/1.4 'Plus Jakarta Sans',system-ui,sans-serif}
-#app{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px);min-height:100vh;display:flex;flex-direction:column;gap:22px;justify-content:center}
+body{background:radial-gradient(#ffffff66 1.2px,transparent 1.7px) 0 0/54px 54px,radial-gradient(#ffcf3377 1px,transparent 1.6px) 27px 27px/54px 54px,radial-gradient(circle at 15% 0,#1f7048,var(--bg) 65%) fixed;min-height:100vh;display:flex;flex-direction:column;color:#fff;font:500 clamp(16px,1.6vw,20px)/1.4 'Plus Jakarta Sans',system-ui,sans-serif}
+#app{width:100%;max-width:1200px;margin:0 auto;padding:clamp(72px,8vw,84px) clamp(16px,3vw,40px) clamp(52px,6vw,70px);flex:1;display:flex;flex-direction:column;gap:22px;justify-content:center}
 h1,h2,.btn,.big{font-family:Fredoka,sans-serif;font-weight:700}
 .c{text-align:center}.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}.mute{color:var(--mute)}
-.logo{font-family:Fredoka;font-weight:700;font-size:clamp(46px,10vw,120px);line-height:1;color:var(--y);text-shadow:0 7px 0 #a8741a}
+.logo{font-family:'Mountains of Christmas',Fredoka,cursive;font-weight:700;font-size:clamp(40px,8vw,96px);line-height:1.1;color:var(--y);text-shadow:0 5px 0 #a8741a,0 9px 0 #5a1420}
 .logo span{display:inline-block;background:var(--c);color:#fff;padding:0 .2em;border-radius:.2em;transform:rotate(-4deg);text-shadow:0 5px 0 #a02a35;box-shadow:0 8px 0 #a02a35}
-.tag{font:700 clamp(20px,3vw,34px) Fredoka;color:var(--m)}
-.btn{--sh:#b8941f;border:0;border-radius:18px;padding:.65em 1.3em;font-size:1.25rem;color:#141226;background:var(--y);box-shadow:0 6px 0 var(--sh);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.tag{font:700 clamp(22px,3.4vw,38px) 'Mountains of Christmas',Fredoka;color:#fff;text-shadow:0 3px 0 var(--c)}
+.btn{--sh:#b8941f;border:0;border-radius:18px;padding:.65em 1.3em;font-size:1.25rem;color:#0b2e1f;background:var(--y);box-shadow:0 6px 0 var(--sh);cursor:pointer;transition:transform .08s,box-shadow .08s}
 .btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--sh)}
 .btn:disabled{opacity:.4;cursor:not-allowed}.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
-.btn.m{background:var(--m);--sh:#04926f}.btn.b{background:var(--b);--sh:#1f7fb8}.btn.c{background:var(--c);--sh:#a02a35;color:#fff}.btn.p{background:var(--p);--sh:#6a38a8;color:#fff}.btn.g{background:#3a3566;--sh:#25214a;color:#fff}
+.btn.m{background:var(--m);--sh:#04926f}.btn.b{background:var(--b);--sh:#1f7fb8}.btn.c{background:var(--c);--sh:#a02a35;color:#fff}.btn.p{background:var(--p);--sh:#9b2670;color:#fff}.btn.g{background:#2f7a52;--sh:#1c5236;color:#fff}
 .btn.sm{font-size:1rem;padding:.5em 1em}.btn.sel{outline:4px solid #fff}
-.card{background:var(--bg2);border-radius:26px;padding:clamp(18px,3vw,32px);box-shadow:0 8px 0 #0e0c1f}
+.card{border:5px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,repeating-linear-gradient(45deg,#ffcf33 0 8px,#fff6c2 8px 12px,#e5233a 12px 20px,#e8eef2 20px 24px) border-box;border-radius:26px;padding:clamp(18px,3vw,32px);box-shadow:0 8px 0 #061a11}
 .form{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 label{font:700 .95rem Fredoka;color:var(--mute);display:block;margin-bottom:4px}
-input{width:100%;background:var(--bg);border:3px solid #3a3566;border-radius:14px;padding:13px 15px;color:#fff;font:inherit}
+input{width:100%;background:var(--bg);border:3px solid #2f7a52;border-radius:14px;padding:13px 15px;color:#fff;font:inherit}
 input:focus{border-color:var(--y);outline:0}
 .err{color:var(--c);font-weight:800}
 .code{font:700 clamp(70px,14vw,170px)/1 Fredoka;letter-spacing:.12em;color:var(--y);text-shadow:0 6px 0 #a8741a}
-#qr{background:#fff;padding:14px;border-radius:20px;display:inline-block;box-shadow:0 8px 0 #0e0c1f}
-.chip{display:inline-block;background:var(--p);padding:.35em .9em;border-radius:99px;font:700 1.2rem Fredoka;box-shadow:0 4px 0 #6a38a8;margin:5px}
-.chip:nth-child(3n+1){background:var(--b);box-shadow:0 4px 0 #1f7fb8;color:#141226}.chip:nth-child(3n+2){background:var(--m);box-shadow:0 4px 0 #04926f;color:#141226}
+#qr{background:#fff;padding:14px;border-radius:20px;display:inline-block;box-shadow:0 8px 0 #061a11}
+.chip{display:inline-block;background:var(--p);padding:.35em .9em;border-radius:99px;font:700 1.2rem Fredoka;box-shadow:0 4px 0 #9b2670;margin:5px}
+.chip:nth-child(3n+1){background:var(--b);box-shadow:0 4px 0 #1f7fb8;color:#0b2e1f}.chip:nth-child(3n+2){background:var(--m);box-shadow:0 4px 0 #04926f;color:#0b2e1f}
 .top{display:flex;justify-content:space-between;font:700 1.3rem Fredoka;color:var(--mute)}
 .bar{height:20px;background:var(--bg2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--m);border-radius:99px;transition:width .1s linear,background .3s}.bar i.hot{background:var(--c)}
 .q{font:800 clamp(26px,4.4vw,56px)/1.15 'Plus Jakarta Sans';text-align:center;padding:10px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.opt{--sh:#000;border:0;border-radius:20px;padding:clamp(14px,2vw,24px);display:flex;gap:14px;align-items:center;text-align:left;font:800 clamp(17px,2.3vw,32px)/1.2 'Plus Jakarta Sans';color:#141226;box-shadow:0 7px 0 var(--sh);transition:opacity .3s,transform .2s}
+.opt{--sh:#000;border:0;border-radius:20px;padding:clamp(14px,2vw,24px);display:flex;gap:14px;align-items:center;text-align:left;font:800 clamp(17px,2.3vw,32px)/1.2 'Plus Jakarta Sans';color:#0b2e1f;box-shadow:0 7px 0 var(--sh);transition:opacity .3s,transform .2s}
 button.opt{cursor:pointer}button.opt:active{transform:translateY(5px);box-shadow:0 2px 0 var(--sh)}
-.opt b{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:#141226;color:#fff;display:grid;place-items:center;font-family:Fredoka}
-.opt.coral{background:var(--c);--sh:#a02a35}.opt.blue{background:var(--b);--sh:#1f7fb8}.opt.mint{background:var(--m);--sh:#04926f}.opt.purple{background:var(--p);--sh:#6a38a8;color:#fff}
+.opt b{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:#0b2e1f;color:#fff;display:grid;place-items:center;font-family:Fredoka}
+.opt.coral{background:var(--c);--sh:#a02a35;color:#fff}.opt.blue{background:var(--b);--sh:#1f7fb8}.opt.mint{background:var(--m);--sh:#04926f}.opt.purple{background:var(--p);--sh:#9b2670;color:#fff}
 .opt.dim{opacity:.28}.opt.right{outline:6px solid #fff;transform:scale(1.02)}
 .pad{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pad .opt{justify-content:center;font:700 clamp(56px,20vw,110px) Fredoka;min-height:26vh;border-radius:26px}
 .lb{display:flex;flex-direction:column;gap:10px}
-.lbr{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:18px;padding:12px 18px;font:700 clamp(18px,2.4vw,30px) Fredoka;box-shadow:0 5px 0 #0e0c1f}
+.lbr{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:18px;padding:12px 18px;font:700 clamp(18px,2.4vw,30px) Fredoka;box-shadow:0 5px 0 #061a11}
 .lbr .n{flex:1}.lbr .rk{color:var(--y);width:1.5em}.lbr .d{min-width:3em;text-align:right}.pos{color:var(--m)}.neg{color:var(--c)}.zero{color:var(--mute)}
 .pod{display:flex;gap:14px;align-items:flex-end;justify-content:center;margin-top:10px}
-.pod div{width:clamp(90px,22vw,220px);border-radius:20px 20px 0 0;text-align:center;padding:14px 6px;font:700 clamp(18px,2.6vw,32px) Fredoka;color:#141226}
+.pod div{width:clamp(90px,22vw,220px);border-radius:20px 20px 0 0;text-align:center;padding:14px 6px;font:700 clamp(18px,2.6vw,32px) Fredoka;color:#0b2e1f}
 .pod small{display:block;font-size:.7em;opacity:.8}
 .big{font-size:clamp(34px,8vw,80px);line-height:1.1}
-#mt{position:fixed;top:10px;right:10px;z-index:9;border:0;border-radius:99px;background:var(--bg2);color:#fff;font-size:20px;width:44px;height:44px;cursor:pointer;box-shadow:0 4px 0 #0e0c1f}
+#mt{position:fixed;top:10px;right:10px;z-index:9;border:0;border-radius:99px;background:var(--bg2);color:#fff;font-size:20px;width:44px;height:44px;cursor:pointer;box-shadow:0 4px 0 #061a11}
+#gl,#gb{position:fixed;left:0;width:100%;pointer-events:none;z-index:5}#gl{top:0;height:80px;filter:drop-shadow(0 4px 3px #0007)}#gb{bottom:0;height:46px;filter:drop-shadow(0 -3px 3px #0007)}
+#strip{width:100%;max-width:1200px;margin:0 auto;padding:74px clamp(12px,3vw,40px) 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#strip:empty{display:none}#strip:not(:empty)+#app{padding-top:16px}
+.sp{display:flex;align-items:center;gap:7px;background:#061a11;border:3px solid var(--y);border-radius:99px;padding:3px 14px 3px 6px;font:700 clamp(14px,1.8vw,22px) Fredoka;box-shadow:0 4px 0 #04100a}.sp i{font-style:normal;font-size:1.5em}.sp b{color:var(--y)}.sp em{font-style:normal;font-size:.85em}.sp.up{border-color:var(--m)}.sp.up em{color:var(--m)}.sp.dn{border-color:var(--c)}.sp.dn em{color:var(--c)}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.av{font-size:clamp(24px,4vw,34px);border:3px solid #2f7a52;background:var(--bg);border-radius:14px;padding:6px 0;cursor:pointer;box-shadow:0 4px 0 #04100a}.av.sel{border-color:var(--y);background:#3d2a05;transform:translateY(2px)}.av:disabled{opacity:.25;cursor:not-allowed}
 @media(max-width:700px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
-<body><button id="mt" aria-label="Toggle sound"></button><div id="app"></div>
+<body><svg id="gl" aria-hidden="true"><defs><pattern id="s2" width="300" height="80" patternUnits="userSpaceOnUse"><path d="M-10 2 Q150 40 310 2" fill="none" stroke="#22b573" stroke-width="11" stroke-dasharray="2.5 2.5"/><path d="M-10 2 Q150 40 310 2" fill="none" stroke="#e8eef2" stroke-width="5" stroke-dasharray="1.5 4.5"/><path d="M-10 4 Q150 46 310 4" fill="none" stroke="#ffcf33" stroke-width="8" stroke-dasharray="0.1 13" stroke-linecap="round"/></pattern><pattern id="s1" width="300" height="80" patternUnits="userSpaceOnUse"><path d="M-10 6 Q150 86 310 6" fill="none" stroke="#ffcf33" stroke-width="15" stroke-dasharray="2.5 2.5"/><path d="M-10 6 Q150 86 310 6" fill="none" stroke="#fff6c2" stroke-width="8" stroke-dasharray="1.5 4.5"/><path d="M-10 10 Q150 70 310 10" fill="none" stroke="#e5233a" stroke-width="10" stroke-dasharray="2.5 2.5"/><path d="M-10 10 Q150 70 310 10" fill="none" stroke="#e8eef2" stroke-width="5" stroke-dasharray="1.5 4.5"/><rect x="19" y="21" width="6" height="5" fill="#777"/><ellipse cx="22" cy="30" rx="5.5" ry="7.5" fill="#3aa6ff"/><ellipse cx="20" cy="28" rx="1.5" ry="2.5" fill="#fff9"/><rect x="67" y="37" width="6" height="5" fill="#777"/><ellipse cx="70" cy="46" rx="5.5" ry="7.5" fill="#ffcf33"/><ellipse cx="68" cy="44" rx="1.5" ry="2.5" fill="#fff9"/><rect x="115" y="45" width="6" height="5" fill="#777"/><ellipse cx="118" cy="54" rx="5.5" ry="7.5" fill="#22b573"/><ellipse cx="116" cy="52" rx="1.5" ry="2.5" fill="#fff9"/><rect x="179" y="45" width="6" height="5" fill="#777"/><ellipse cx="182" cy="54" rx="5.5" ry="7.5" fill="#e83fa0"/><ellipse cx="180" cy="52" rx="1.5" ry="2.5" fill="#fff9"/><rect x="227" y="37" width="6" height="5" fill="#777"/><ellipse cx="230" cy="46" rx="5.5" ry="7.5" fill="#3aa6ff"/><ellipse cx="228" cy="44" rx="1.5" ry="2.5" fill="#fff9"/><rect x="275" y="21" width="6" height="5" fill="#777"/><ellipse cx="278" cy="30" rx="5.5" ry="7.5" fill="#ffcf33"/><ellipse cx="276" cy="28" rx="1.5" ry="2.5" fill="#fff9"/><path d="M150 40v8" stroke="#a8741a" stroke-width="2"/><path d="M141 62h18c0-11-3-17-9-17s-9 6-9 17z" fill="#ffcf33" stroke="#a8741a" stroke-width="1.5"/><circle cx="150" cy="64" r="3" fill="#a8741a"/><text x="40" y="20" font-size="17" fill="#fff6c2">★</text><text x="248" y="20" font-size="17" fill="#fff6c2">★</text></pattern></defs><rect width="100%" height="80" fill="url(#s2)" transform="translate(0 0)"/><rect width="100%" height="80" fill="url(#s1)"/></svg><svg id="gb" aria-hidden="true"><defs><pattern id="s3" width="300" height="46" patternUnits="userSpaceOnUse"><path d="M-10 4 Q150 40 310 4" fill="none" stroke="#e5233a" stroke-width="12" stroke-dasharray="2.5 2.5"/><path d="M-10 4 Q150 40 310 4" fill="none" stroke="#e8eef2" stroke-width="6" stroke-dasharray="1.5 4.5"/><path d="M-10 8 Q150 30 310 8" fill="none" stroke="#ffcf33" stroke-width="9" stroke-dasharray="2.5 2.5"/><path d="M-10 8 Q150 30 310 8" fill="none" stroke="#fff6c2" stroke-width="4" stroke-dasharray="1.5 4.5"/><path d="M-10 6 Q150 36 310 6" fill="none" stroke="#22b573" stroke-width="6" stroke-dasharray="0.1 14" stroke-linecap="round"/></pattern></defs><rect width="100%" height="46" fill="url(#s3)"/></svg><button id="mt" aria-label="Toggle sound"></button><div id="strip"></div><div id="app"></div>
 <script>
 const DB='https://quizkrieg-wit-1a20c-default-rtdb.firebaseio.com',PREFIX='AQ.Ab8RN6Ja1mMiY6y-pimtBLs8v6-z7w2DMa0dALUBkcEfnG',T=35;
 const $=s=>document.querySelector(s),app=$('#app'),L='ABCD',COL=['coral','blue','mint','purple'];
@@ -138,8 +142,12 @@ async function getQ(){
  const take=()=>{while(G.seeds.length){const s=G.seeds.shift();if(valid(s))return s}};
  return(r===0&&take())||poolQ(r)||take()||genAI(r)}
 
+const AV=['🎅','🤶','🧝','🦌','⛄','🎄','🎁','🔔','⭐','🐧','🍪','🧦'];let AVSEL=null;
+const picker=(taken=[])=>`<div class="avs">${AV.map(a=>`<button type="button" class="av" data-a="${a}" ${taken.includes(a)?'disabled':''}>${a}</button>`).join('')}</div>`;
+function bindAv(){AVSEL=null;document.querySelectorAll('.av').forEach(b=>b.onclick=()=>{AVSEL=b.dataset.a;snd('tap');document.querySelectorAll('.av').forEach(x=>x.classList.toggle('sel',x===b))})}
+function strip(list){$('#strip').innerHTML=(list||[]).map(p=>`<span class="sp ${p.d>0?'up':p.d<0?'dn':''}"><i>${p.av||'🎄'}</i>${esc(p.name)} <b>${p.score}</b>${p.d?`<em>${p.d>0?'+':''}${p.d}</em>`:''}</span>`).join('')}
 /* ---------- screens ---------- */
-function home(){scr(`<div class="c"><div class="logo">Quizkrieg <span>Wit</span></div><p class="tag">Better Think Quick.</p></div>
+function home(){scr(`<div class="c"><div class="logo">Family <span>Christmas</span> Quiz</div><p class="tag">Better Think Quick.</p></div>
 <div class="row"><button class="btn" onclick="setup(false)">Host TV room</button><button class="btn b" onclick="setup(true)">Play solo</button></div>
 <p class="mute c">2–10 players join from their phones. Or play alone on this screen.</p>`)}
 
@@ -148,16 +156,16 @@ function setup(solo){
  scr(`<div class="c"><h2 class="big" style="color:var(--y)">${solo?'Solo setup':'Host setup'}</h2></div><div class="card form">
  <div><label>Gemini key: last 4 characters (or paste a full key)</label><input id="k" autocomplete="off" value="${esc(store('qw_k')||'')}"></div>
  <div><label>Rounds</label><div class="row">${[8,12,18].map(n=>`<button class="btn sm g ${rd==n?'sel':''}" data-r="${n}">${n}</button>`).join('')}</div></div>
- ${solo?`<div><label>Your name</label><input id="nm" maxlength="14"></div>${[1,2,3].map(i=>`<div><label>Secret topic ${i}</label><input class="tp" maxlength="40" placeholder="e.g. 90s sitcoms"></div>`).join('')}`:''}
+ ${solo?`<div><label>Your name</label><input id="nm" maxlength="14"></div><div><label>Pick your avatar</label>${picker([])}</div>${[1,2,3].map(i=>`<div><label>Secret topic ${i}</label><input class="tp" maxlength="40" placeholder="e.g. 90s sitcoms"></div>`).join('')}`:''}
  <p class="err" id="e"></p><button class="btn m" id="go">${solo?'Start playing':'Open the room'}</button></div>`);
- let R=+rd;document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{R=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('sel',x==b))});
+ bindAv();let R=+rd;document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{R=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('sel',x==b))});
  $('#go').onclick=()=>{
   const raw=$('#k').value.trim(),e=$('#e');if(!raw)return e.textContent='Enter the key ending (or a full key).';
   KEY=raw.length>4?raw:PREFIX+raw;store('qw_k',raw);store('qw_r',R);
   G={solo,total:R,round:0,used:[],players:[],next:null};loadPool();
   if(solo){const nm=$('#nm').value.trim(),tp=[...document.querySelectorAll('.tp')].map(i=>i.value.trim());
    if(!nm||tp.some(t=>!t))return e.textContent='Add your name and all 3 topics.';
-   G.players=[{id:'solo',name:nm,topics:tp,score:0,hist:[]}];run()}else lobby();
+   if(!AVSEL)return e.textContent='Pick an avatar.';G.players=[{id:'solo',name:nm,topics:tp,av:AVSEL,score:0,hist:[]}];run()}else lobby();
  };
 }
 
@@ -166,18 +174,18 @@ async function lobby(){
  try{await db(`rooms/${G.code}`,'PUT',{pub:{status:'lobby'}})}catch(e){return scr(`<div class="card c"><h2>Can't reach Firebase</h2><p class="mute">Check that the database rules allow read and write.</p><br><button class="btn" onclick="home()">Back</button></div>`)}
  const url=location.href.split('?')[0]+'?room='+G.code;
  scr(`<div class="row" style="gap:50px"><div class="c"><p class="tag">Join at your phone</p><div class="code">${G.code}</div><p class="mute">Scan the code to join</p></div><div id="qr"></div></div>
- <div class="c" id="chips" style="min-height:60px"></div><div class="c"><button class="btn m" id="st" disabled>Start Quizkrieg</button><p class="mute" id="hint">Waiting for at least 2 players…</p></div>`);
- new QRCode($('#qr'),{text:url,width:230,height:230,colorDark:'#141226',colorLight:'#ffffff'});
+ <div class="c" id="chips" style="min-height:60px"></div><div class="c"><button class="btn m" id="st" disabled>Start the Quiz</button><p class="mute" id="hint">Waiting for at least 2 players…</p></div>`);
+ new QRCode($('#qr'),{text:url,width:230,height:230,colorDark:'#0b2e1f',colorLight:'#ffffff'});
  G.poll=setInterval(async()=>{try{const j=await db(`rooms/${G.code}/join`)||{};
-  G.players=Object.entries(j).slice(0,10).map(([id,v])=>({id,name:v.name,topics:v.topics||[],score:0,hist:[]}));
-  $('#chips').innerHTML=G.players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('');
+  G.players=Object.entries(j).slice(0,10).map(([id,v])=>({id,name:v.name,topics:v.topics||[],av:v.av||'🎄',score:0,hist:[]}));
+  $('#chips').innerHTML=G.players.map(p=>`<span class="chip">${p.av} ${esc(p.name)}</span>`).join('');
   $('#st').disabled=G.players.length<2;$('#hint').textContent=G.players.length<2?'Waiting for at least 2 players…':G.players.length+' players ready';}catch(e){}},1500);
  $('#st').onclick=()=>{clearInterval(G.poll);run()};
 }
 
 let pq=Promise.resolve();
 const pub=o=>{if(!G.solo)pq=pq.then(()=>db(`rooms/${G.code}/pub`,'PUT',o)).catch(()=>{})};
-const board=()=>[...G.players].sort((a,b)=>b.score-a.score).map(p=>({id:p.id,name:p.name,score:p.score,d:G.deltas?G.deltas[p.id]:0}));
+const board=()=>[...G.players].sort((a,b)=>b.score-a.score).map(p=>({id:p.id,av:p.av,name:p.name,score:p.score,d:G.deltas?G.deltas[p.id]:0}));
 const fail=async e=>{scr(`<div class="card c"><h2>Warming up the question machine…</h2><p class="mute">${esc(e.message)}</p></div>`);await sleep(3000)};
 
 async function run(){
@@ -191,9 +199,9 @@ async function run(){
 }
 
 function playRound(q){return new Promise(res=>{
- const t0=Date.now();G.ans={};G.used.push(q.question);let done=false,tk,pl,ls=99;
+ const t0=Date.now();G.ans={};G.deltas=null;strip(board());G.used.push(q.question);let done=false,tk,pl,ls=99;
  const fin=()=>{if(done)return;done=true;clearInterval(tk);clearInterval(pl);res()};
- pub({status:'question',round:G.round,total:G.total,q:{text:q.question,options:q.options}});
+ pub({status:'question',round:G.round,total:G.total,q:{text:q.question,options:q.options},scores:board()});
  scr(`<div class="top"><span>Round ${G.round} of ${G.total}</span><span id="cnt"></span></div><div class="bar"><i id="bar"></i></div><div class="q">${esc(q.question)}</div>
  <div class="grid">${q.options.map((o,i)=>G.solo?`<button class="opt ${COL[i]}" data-i="${i}"><b>${L[i]}</b>${esc(o)}</button>`:`<div class="opt ${COL[i]}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div>
  ${G.solo?'<div class="c"><button class="btn g sm" id="hold">Hold back (0 points)</button></div>':''}`);
@@ -212,7 +220,7 @@ async function reveal(q){
  G.accs.push(n/G.players.length);const av=G.accs.slice(-2).reduce((a,b)=>a+b,0)/Math.min(2,G.accs.length);G.diff=av>=.7?3:av<=.3?1:2;
  G.recent=[...G.recent,q.topic||''].slice(-6);
  pub({status:'reveal',round:G.round,total:G.total,correct:q.correct,scores:board()});
- snd(n?'ok':'bad');
+ snd(n?'ok':'bad');strip(board());
  scr(`<div class="top"><span>Round ${G.round} of ${G.total}</span></div><div class="q" style="font-size:clamp(22px,3vw,38px)">${esc(q.question)}</div>
  <div class="grid">${q.options.map((o,i)=>`<div class="opt ${COL[i]} ${i==q.correct?'right':'dim'}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div>
  <div class="lb">${board().map((p,i)=>`<div class="lbr"><span class="rk">${i+1}</span><span class="n">${esc(p.name)}</span><span class="d ${p.d>0?'pos':p.d<0?'neg':'zero'}">${p.d>0?'+':''}${p.d}</span><span>${p.score}</span></div>`).join('')}</div>`);
@@ -238,8 +246,8 @@ function phone(code){
  let key='',myC=null,pt=null;
  const tick=async()=>{let s;try{s=await db(`rooms/${code}/pub`)}catch(e){return}
   if(!s)return scr(msg('Room closed','Ask the host for a fresh QR code.'));
-  const k=s.status+(s.round||'');if(k===key)return;key=k;clearInterval(pt);
-  if(s.status==='lobby')scr(msg(`You're in, ${esc(me.name)}!`,'Watch the TV. The host will start the game.'));
+  const k=s.status+(s.round||'');if(k===key)return;key=k;clearInterval(pt);strip(s.scores);
+  if(s.status==='lobby')scr(msg(`${me.av||''} You're in, ${esc(me.name)}!`,'Watch the TV. The host will start the game.'));
   else if(s.status==='loading')scr(msg('Get ready…','Next question is on its way.'));
   else if(s.status==='question'){snd('start');myC=null;const t0=Date.now();
    scr(`<div class="top"><span>Round ${s.round} of ${s.total}</span></div><div class="bar"><i id="bar"></i></div><div class="pad">${COL.map((c,i)=>`<button class="opt ${c}" data-i="${i}">${L[i]}</button>`).join('')}</div><button class="btn g" id="hold">Hold back (0 points)</button>`);
@@ -255,16 +263,16 @@ function phone(code){
  };
  tick();setInterval(tick,1000);
 }
-function phoneJoin(code){
- scr(`<div class="c"><div class="logo" style="font-size:clamp(36px,12vw,64px)">Quizkrieg <span>Wit</span></div><p class="mute">Room ${esc(code)}</p></div><div class="card form">
- <div><label>Your name</label><input id="nm" maxlength="14"></div>${[1,2,3].map(i=>`<div><label>Secret topic ${i} (only you see this)</label><input class="tp" maxlength="40" placeholder="e.g. space, 80s music"></div>`).join('')}
+async function phoneJoin(code){let taken=[];try{const j=await db(`rooms/${code}/join`)||{};taken=Object.values(j).map(v=>v.av)}catch(e){}
+ scr(`<div class="c"><div class="logo" style="font-size:clamp(36px,12vw,64px)">Family <span>Christmas</span> Quiz</div><p class="mute">Room ${esc(code)}</p></div><div class="card form">
+ <div><label>Your name</label><input id="nm" maxlength="14"></div><div><label>Pick your avatar</label>${picker(taken)}</div>${[1,2,3].map(i=>`<div><label>Secret topic ${i} (only you see this)</label><input class="tp" maxlength="40" placeholder="e.g. space, 80s music"></div>`).join('')}
  <p class="err" id="e"></p><button class="btn m" id="go">Join game</button></div>`);
- $('#go').onclick=async()=>{const nm=$('#nm').value.trim(),tp=[...document.querySelectorAll('.tp')].map(i=>i.value.trim()),e=$('#e');
+ bindAv();$('#go').onclick=async()=>{const nm=$('#nm').value.trim(),tp=[...document.querySelectorAll('.tp')].map(i=>i.value.trim()),e=$('#e');
   if(!nm||tp.some(t=>!t))return e.textContent='Add your name and all 3 topics.';
-  try{const s=await db(`rooms/${code}/pub`);if(!s)return e.textContent='Room not found. Check the code.';if(s.status!=='lobby')return e.textContent='That game has already started.';
-   const j=await db(`rooms/${code}/join`)||{};if(Object.keys(j).length>=10)return e.textContent='Room is full (10 players).';
-   const id='p'+Math.random().toString(36).slice(2,9);await db(`rooms/${code}/join/${id}`,'PUT',{name:nm,topics:tp});
-   store('qw_'+code,JSON.stringify({id,name:nm}));phone(code)}catch(x){e.textContent='Could not connect. Try again.'}};
+  if(!AVSEL)return e.textContent='Pick an avatar.';try{const s=await db(`rooms/${code}/pub`);if(!s)return e.textContent='Room not found. Check the code.';if(s.status!=='lobby')return e.textContent='That game has already started.';
+   const j=await db(`rooms/${code}/join`)||{};if(Object.keys(j).length>=10)return e.textContent='Room is full (10 players).';if(Object.values(j).some(v=>v.av===AVSEL))return e.textContent='Someone just took that avatar. Pick another.';
+   const id='p'+Math.random().toString(36).slice(2,9);await db(`rooms/${code}/join/${id}`,'PUT',{name:nm,topics:tp,av:AVSEL});
+   store('qw_'+code,JSON.stringify({id,name:nm,av:AVSEL}));phone(code)}catch(x){e.textContent='Could not connect. Try again.'}};
 }
 
 const room=new URLSearchParams(location.search).get('room');
