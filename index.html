@@ -1,162 +1,213 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Quizkrieg Wit — Better Think Quick.</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    :root {
-      --bg: #141226; --card: #211E3D; --card-light: #2D2952; --text: #FFFDF7; --muted: #B8B3D8;
-      --yellow: #FFD23F; --yellow-dark: #C99A00; --coral: #FF5964; --coral-dark: #B82530;
-      --mint: #06D6A0; --mint-dark: #038C68; --blue: #38B6FF; --blue-dark: #1577B5;
-      --purple: #9B5DE5; --purple-dark: #632CA6;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at top, #26214D 0%, var(--bg) 75%);
-      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 16px; overflow-x: hidden;
-    }
-    h1, h2, h3, .groovy-font { font-family: 'Fredoka', sans-serif; letter-spacing: 0.5px; }
-    .logo-title {
-      font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; text-align: center;
-      color: var(--yellow); text-shadow: 0 5px 0 var(--coral-dark), 0 10px 20px rgba(0,0,0,0.45); line-height: 1.05;
-    }
-    .logo-sub {
-      font-family: 'Fredoka', sans-serif; font-size: clamp(1.05rem, 2.5vw, 1.45rem);
-      color: var(--mint); text-align: center; margin-top: 6px; margin-bottom: 24px; font-weight: 600;
-    }
-    .container {
-      width: 100%; max-width: 960px; background: var(--card); border: 3px solid #3B366B;
-      border-radius: 28px; padding: clamp(18px, 4vw, 34px);
-      box-shadow: 0 14px 0 #0D0B1A, 0 22px 40px rgba(0,0,0,0.5);
-    }
-    .btn-3d {
-      font-family: 'Fredoka', sans-serif; font-size: 1.2rem; font-weight: 700; border: none;
-      border-radius: 18px; padding: 16px 26px; cursor: pointer; color: #141226; background: var(--yellow);
-      box-shadow: 0 6px 0 var(--yellow-dark), 0 10px 18px rgba(0,0,0,0.3);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-align: center; width: 100%;
-    }
-    .btn-3d:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--yellow-dark); }
-    .btn-3d:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-mint { background: var(--mint); box-shadow: 0 6px 0 var(--mint-dark); color: #0B1F19; }
-    .btn-mint:active:not(:disabled) { box-shadow: 0 1px 0 var(--mint-dark); }
-    .btn-coral { background: var(--coral); box-shadow: 0 6px 0 var(--coral-dark); color: #FFF; }
-    .btn-coral:active:not(:disabled) { box-shadow: 0 1px 0 var(--coral-dark); }
-    .btn-blue { background: var(--blue); box-shadow: 0 6px 0 var(--blue-dark); color: #0A1D2B; }
-    .btn-blue:active:not(:disabled) { box-shadow: 0 1px 0 var(--blue-dark); }
-    .btn-purple { background: var(--purple); box-shadow: 0 6px 0 var(--purple-dark); color: #FFF; }
-    .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 var(--purple-dark); }
-    .input-group { margin-bottom: 16px; text-align: left; }
-    label { display: block; font-weight: 700; font-size: 0.92rem; color: var(--muted); margin-bottom: 6px; }
-    input[type="text"], select {
-      width: 100%; background: #151229; border: 3px solid #3D3770; border-radius: 14px;
-      padding: 14px 16px; color: #FFF; font-size: 1.05rem; font-family: inherit; font-weight: 600; outline: none;
-    }
-    input:focus { border-color: var(--yellow); }
-    .hidden { display: none !important; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: center; }
-    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
-    .qr-box {
-      background: #FFF; padding: 18px; border-radius: 22px; display: inline-flex;
-      flex-direction: column; align-items: center; box-shadow: 0 8px 0 #B8B3D8; margin: 0 auto;
-    }
-    .room-code-badge {
-      background: var(--purple); color: #FFF; font-family: 'Fredoka', sans-serif; font-size: 2.1rem;
-      padding: 6px 22px; border-radius: 14px; letter-spacing: 4px; margin-top: 12px; box-shadow: 0 4px 0 var(--purple-dark);
-    }
-    .player-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .player-chip {
-      background: var(--card-light); border: 2px solid var(--mint); padding: 10px 16px;
-      border-radius: 99px; font-weight: 700; display: flex; align-items: center; gap: 8px; font-size: 1rem;
-    }
-    .timer-wrap {
-      width: 100%; background: #121024; border-radius: 99px; height: 22px; border: 3px solid #3B366B;
-      overflow: hidden; margin: 14px 0 20px; position: relative;
-    }
-    .timer-fill { height: 100%; background: linear-gradient(90deg, var(--mint), var(--yellow)); width: 100%; transition: width 0.25s linear; }
-    .timer-text { text-align: center; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; color: var(--yellow); }
-    .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
-    @media (max-width: 640px) { .answers-grid { grid-template-columns: 1fr; } }
-    .ans-btn { text-align: left; justify-content: flex-start; padding: 18px 20px; font-size: 1.15rem; line-height: 1.3; }
-    .ans-btn.selected { outline: 5px solid #FFF; transform: translateY(3px); }
-    .ans-btn.correct-reveal { background: var(--mint) !important; color: #062119 !important; box-shadow: 0 6px 0 var(--mint-dark) !important; outline: 5px solid #FFF; }
-    .ans-btn.dimmed { opacity: 0.4; }
-    .topic-pill {
-      display: inline-block; background: var(--purple); color: #FFF; padding: 6px 16px; border-radius: 99px;
-      font-weight: 800; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
-    }
-    .question-text { font-size: clamp(1.35rem, 3.2vw, 2rem); line-height: 1.3; margin-bottom: 10px; }
-    .score-row {
-      display: flex; justify-content: space-between; align-items: center; background: var(--card-light);
-      padding: 14px 20px; border-radius: 16px; margin-bottom: 10px; font-size: 1.15rem; font-weight: 800; border: 2px solid #3D3770;
-    }
-    .score-row.first { border-color: var(--yellow); background: rgba(255, 210, 63, 0.14); }
-    .delta-badge { font-size: 0.9rem; padding: 4px 10px; border-radius: 99px; margin-left: 10px; }
-    .delta-plus { background: var(--mint); color: #062119; }
-    .delta-minus { background: var(--coral); color: #FFF; }
-    .delta-zero { background: #4B4582; color: #FFF; }
-    .rules-strip { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; font-size: 0.88rem; font-weight: 700; color: var(--muted); }
-    .rules-strip span { background: #17142E; padding: 6px 12px; border-radius: 10px; border: 1px solid #332E5C; }
-    .error-banner { background: var(--coral); color: #FFF; padding: 12px 16px; border-radius: 12px; font-weight: 700; margin-bottom: 14px; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="logo-title">QUIZKRIEG WIT</div>
-  <div class="logo-sub">Better Think Quick.</div>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quizkrieg Wit – Better Think Quick</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+:root{--bg:#141226;--bg2:#211E3D;--y:#FFD23F;--m:#06D6A0;--c:#FF5964;--b:#38B6FF;--p:#9B5DE5;--mute:#a9a5d1}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(circle at 15% 0,#2d2760,var(--bg) 60%) fixed;min-height:100vh;color:#fff;font:500 clamp(16px,1.6vw,20px)/1.4 'Plus Jakarta Sans',system-ui,sans-serif}
+#app{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px);min-height:100vh;display:flex;flex-direction:column;gap:22px;justify-content:center}
+h1,h2,.btn,.big{font-family:Fredoka,sans-serif;font-weight:700}
+.c{text-align:center}.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}.mute{color:var(--mute)}
+.logo{font-family:Fredoka;font-weight:700;font-size:clamp(46px,10vw,120px);line-height:1;color:var(--y);text-shadow:0 7px 0 #a8741a}
+.logo span{display:inline-block;background:var(--c);color:#fff;padding:0 .2em;border-radius:.2em;transform:rotate(-4deg);text-shadow:0 5px 0 #a02a35;box-shadow:0 8px 0 #a02a35}
+.tag{font:700 clamp(20px,3vw,34px) Fredoka;color:var(--m)}
+.btn{--sh:#b8941f;border:0;border-radius:18px;padding:.65em 1.3em;font-size:1.25rem;color:#141226;background:var(--y);box-shadow:0 6px 0 var(--sh);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--sh)}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.btn.m{background:var(--m);--sh:#04926f}.btn.b{background:var(--b);--sh:#1f7fb8}.btn.c{background:var(--c);--sh:#a02a35;color:#fff}.btn.p{background:var(--p);--sh:#6a38a8;color:#fff}.btn.g{background:#3a3566;--sh:#25214a;color:#fff}
+.btn.sm{font-size:1rem;padding:.5em 1em}.btn.sel{outline:4px solid #fff}
+.card{background:var(--bg2);border-radius:26px;padding:clamp(18px,3vw,32px);box-shadow:0 8px 0 #0e0c1f}
+.form{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+label{font:700 .95rem Fredoka;color:var(--mute);display:block;margin-bottom:4px}
+input{width:100%;background:var(--bg);border:3px solid #3a3566;border-radius:14px;padding:13px 15px;color:#fff;font:inherit}
+input:focus{border-color:var(--y);outline:0}
+.err{color:var(--c);font-weight:800}
+.code{font:700 clamp(70px,14vw,170px)/1 Fredoka;letter-spacing:.12em;color:var(--y);text-shadow:0 6px 0 #a8741a}
+#qr{background:#fff;padding:14px;border-radius:20px;display:inline-block;box-shadow:0 8px 0 #0e0c1f}
+.chip{display:inline-block;background:var(--p);padding:.35em .9em;border-radius:99px;font:700 1.2rem Fredoka;box-shadow:0 4px 0 #6a38a8;margin:5px}
+.chip:nth-child(3n+1){background:var(--b);box-shadow:0 4px 0 #1f7fb8;color:#141226}.chip:nth-child(3n+2){background:var(--m);box-shadow:0 4px 0 #04926f;color:#141226}
+.top{display:flex;justify-content:space-between;font:700 1.3rem Fredoka;color:var(--mute)}
+.bar{height:20px;background:var(--bg2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--m);border-radius:99px;transition:width .1s linear,background .3s}.bar i.hot{background:var(--c)}
+.q{font:800 clamp(26px,4.4vw,56px)/1.15 'Plus Jakarta Sans';text-align:center;padding:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.opt{--sh:#000;border:0;border-radius:20px;padding:clamp(14px,2vw,24px);display:flex;gap:14px;align-items:center;text-align:left;font:800 clamp(17px,2.3vw,32px)/1.2 'Plus Jakarta Sans';color:#141226;box-shadow:0 7px 0 var(--sh);transition:opacity .3s,transform .2s}
+button.opt{cursor:pointer}button.opt:active{transform:translateY(5px);box-shadow:0 2px 0 var(--sh)}
+.opt b{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:#141226;color:#fff;display:grid;place-items:center;font-family:Fredoka}
+.opt.coral{background:var(--c);--sh:#a02a35}.opt.blue{background:var(--b);--sh:#1f7fb8}.opt.mint{background:var(--m);--sh:#04926f}.opt.purple{background:var(--p);--sh:#6a38a8;color:#fff}
+.opt.dim{opacity:.28}.opt.right{outline:6px solid #fff;transform:scale(1.02)}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pad .opt{justify-content:center;font:700 clamp(56px,20vw,110px) Fredoka;min-height:26vh;border-radius:26px}
+.lb{display:flex;flex-direction:column;gap:10px}
+.lbr{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:18px;padding:12px 18px;font:700 clamp(18px,2.4vw,30px) Fredoka;box-shadow:0 5px 0 #0e0c1f}
+.lbr .n{flex:1}.lbr .rk{color:var(--y);width:1.5em}.lbr .d{min-width:3em;text-align:right}.pos{color:var(--m)}.neg{color:var(--c)}.zero{color:var(--mute)}
+.pod{display:flex;gap:14px;align-items:flex-end;justify-content:center;margin-top:10px}
+.pod div{width:clamp(90px,22vw,220px);border-radius:20px 20px 0 0;text-align:center;padding:14px 6px;font:700 clamp(18px,2.6vw,32px) Fredoka;color:#141226}
+.pod small{display:block;font-size:.7em;opacity:.8}
+.big{font-size:clamp(34px,8vw,80px);line-height:1.1}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div id="app"></div>
+<script>
+const DB='https://quizkrieg-wit-1a20c-default-rtdb.firebaseio.com',PREFIX='AQ.Ab8RN6Ja1mMiY6y-pimtBLs8v6-z7w2DMa0dALUBkcEfnG',T=35;
+const $=s=>document.querySelector(s),app=$('#app'),L='ABCD',COL=['coral','blue','mint','purple'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db=async(p,m='GET',b)=>{const r=await fetch(`${DB}/${p}.json`,{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw new Error('Firebase '+r.status);return r.json()};
+const scr=h=>app.innerHTML=h,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let KEY='',G={},skip=()=>{};
+const wait=ms=>new Promise(r=>{skip=r;if(isFinite(ms))setTimeout(r,ms)});
+const BAD=/\b(football|footballer|soccer|world cup|premier league|fifa|uefa|la liga|bundesliga|champions league|goalkeeper|striker|midfielder|fc|f\.c\.)\b/i;
 
-  <div class="container">
-    <div id="global-error" class="error-banner hidden"></div>
+/* ---------- AI game director (hidden) ---------- */
+const SYS=`You are the secret director of a live party trivia game. Write ONE multiple-choice question per request. Reply with JSON only: {"question":string,"options":[4 strings],"correct":0-3,"topic":string}.
+Rules: exactly one correct answer, believable distractors, vary the correct index, question under 28 words, options under 9 words. Never mention or hint at any player. Never repeat or closely paraphrase a question already asked. Silently correct misspelled interests (e.g. "taretino movies" = Quentin Tarantino films).
+ABSOLUTE RULE: no questions about football/soccer, clubs, leagues, World Cup, managers or footballers, even if a player lists it as an interest. Pick another topic instead.
+DIFFICULTY: Round 1 is balanced "Mid" pub-quiz level. If players have mostly been scoring correct answers, raise difficulty. If they are getting answers wrong or holding back, lower it to accessible trivia.
+STEALTH CATCH-UP: Lean toward a secret interest of a trailing player (lower rank/score), or move from a sub-topic they answered correctly to an adjacent one (e.g. correct on Henry VIII -> later Tudor England). Give the runaway leader a tougher angle or a blind spot (topics they have missed or never listed). Rotate across players so everyone gets a turn.`;
+async function gemini(prompt){
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:1,thinkingConfig:{thinkingBudget:0}}})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||'Gemini error '+r.status);
+ return JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,''));
+}
+function brief(){
+ const rk=[...G.players].sort((a,b)=>b.score-a.score);
+ const dos=rk.map((p,i)=>`Player rank ${i+1}, score ${p.score}. Secret interests: ${p.topics.join(', ')}. History: ${p.hist.map(h=>`[${h.q.slice(0,80)} (${h.t}) -> ${h.res}]`).join(' ')||'none yet'}`).join('\n');
+ return `Round ${G.round+1} of ${G.total}.${G.round?'':' Start at balanced Mid difficulty.'}\nSecret player dossier:\n${dos}\nQuestions already asked:\n${G.used.map(u=>'- '+u).join('\n')||'none'}`;
+}
+const valid=q=>q&&q.question&&Array.isArray(q.options)&&q.options.length==4&&[0,1,2,3].includes(Number(q.correct))&&!BAD.test(q.question+' '+q.options.join(' '))&&!G.used.includes(q.question);
+async function genQ(){let last;for(let i=0;i<3;i++){try{const q=await gemini(brief());q.correct=Number(q.correct);if(valid(q))return q}catch(e){last=e}}throw last||new Error('No usable question came back')}
 
-    <div id="screen-setup">
-      <h2 style="margin-bottom: 8px; font-size: 1.7rem;">Host Setup</h2>
-      <p style="color: var(--muted); margin-bottom: 18px; font-size: 0.95rem;">
-        Your database &amp; key prefix are pre-wired! Just enter the <strong>last 4 characters</strong> of your API key.
-      </p>
-      <div class="input-group">
-        <label>Last 4 Characters of Your Gemini API Key</label>
-        <input type="text" id="cfg-pin" maxlength="4" placeholder="4 chars" style="letter-spacing: 6px; font-size: 1.4rem; text-align: center;" />
-      </div>
-      <div class="input-group">
-        <label>Number of Rounds</label>
-        <select id="cfg-rounds">
-          <option value="8">8 Rounds (Quick Game ~7 mins)</option>
-          <option value="12" selected>12 Rounds (Standard ~10 mins)</option>
-          <option value="18">18 Rounds (Family Marathon ~15 mins)</option>
-        </select>
-      </div>
-      <div class="grid-2" style="margin-top: 20px;">
-        <button type="button" class="btn-3d btn-mint" id="btn-host-tv">📺 Host TV Room (2–10 Players)</button>
-        <button type="button" class="btn-3d btn-blue" id="btn-solo-mode">🕹️ Single-Player Mode</button>
-      </div>
-      <div class="rules-strip">
-        <span>✅ Correct: +10 pts</span>
-        <span>❌ Wrong: -3 pts</span>
-        <span>🤐 Hold / No Answer: 0 pts</span>
-        <span>⏱️ 35 Seconds</span>
-        <span>🚫 Strictly No Football</span>
-      </div>
-    </div>
+/* ---------- screens ---------- */
+function home(){scr(`<div class="c"><div class="logo">Quizkrieg <span>Wit</span></div><p class="tag">Better Think Quick.</p></div>
+<div class="row"><button class="btn" onclick="setup(false)">Host TV room</button><button class="btn b" onclick="setup(true)">Play solo</button></div>
+<p class="mute c">2–10 players join from their phones. Or play alone on this screen.</p>`)}
 
-    <div id="screen-tv-lobby" class="hidden">
-      <div class="grid-2">
-        <div style="text-align: center;">
-          <div class="qr-box">
-            <div id="qrcode"></div>
-            <div class="room-code-badge" id="display-room-code">ABCD</div>
-          </div>
-          <p style="margin-top: 12px; font-weight: 700; color: var(--yellow);">SCAN WITH PHONE CAMERA TO JOIN</p>
-          <p id="join-url-text" style="font-size: 0.72rem; color: var(--muted); word-break: break-all; margin-top: 4px;"></p>
-        </div>
-        <div>
-          <h2 style="font-size: 1.6rem; margin-bottom: 6px;">Players in Lobby (<span id="player-count">0</span>/10)</h2>
-          <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 12px;">
-            Everyone enters 3 <strong>secret</strong> topics on their phone. Nobody sees what anyone else picked!
-          </p>
+function setup(solo){
+ const rd=store('qw_r')||'12';
+ scr(`<div class="c"><h2 class="big" style="color:var(--y)">${solo?'Solo setup':'Host setup'}</h2></div><div class="card form">
+ <div><label>Gemini key: last 4 characters (or paste a full key)</label><input id="k" autocomplete="off" value="${esc(store('qw_k')||'')}"></div>
+ <div><label>Rounds</label><div class="row">${[8,12,18].map(n=>`<button class="btn sm g ${rd==n?'sel':''}" data-r="${n}">${n}</button>`).join('')}</div></div>
+ ${solo?`<div><label>Your name</label><input id="nm" maxlength="14"></div>${[1,2,3].map(i=>`<div><label>Secret topic ${i}</label><input class="tp" maxlength="40" placeholder="e.g. 90s sitcoms"></div>`).join('')}`:''}
+ <p class="err" id="e"></p><button class="btn m" id="go">${solo?'Start playing':'Open the room'}</button></div>`);
+ let R=+rd;document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{R=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('sel',x==b))});
+ $('#go').onclick=()=>{
+  const raw=$('#k').value.trim(),e=$('#e');if(!raw)return e.textContent='Enter the key ending (or a full key).';
+  KEY=raw.length>4?raw:PREFIX+raw;store('qw_k',raw);store('qw_r',R);
+  G={solo,total:R,round:0,used:[],players:[],next:null};
+  if(solo){const nm=$('#nm').value.trim(),tp=[...document.querySelectorAll('.tp')].map(i=>i.value.trim());
+   if(!nm||tp.some(t=>!t))return e.textContent='Add your name and all 3 topics.';
+   G.players=[{id:'solo',name:nm,topics:tp,score:0,hist:[]}];run()}else lobby();
+ };
+}
+
+async function lobby(){
+ const A='ABCDEFGHJKLMNPQRSTUVWXYZ';G.code=Array.from({length:4},()=>A[Math.random()*A.length|0]).join('');
+ try{await db(`rooms/${G.code}`,'PUT',{pub:{status:'lobby'}})}catch(e){return scr(`<div class="card c"><h2>Can't reach Firebase</h2><p class="mute">Check that the database rules allow read and write.</p><br><button class="btn" onclick="home()">Back</button></div>`)}
+ const url=location.href.split('?')[0]+'?room='+G.code;
+ scr(`<div class="row" style="gap:50px"><div class="c"><p class="tag">Join at your phone</p><div class="code">${G.code}</div><p class="mute">Scan the code to join</p></div><div id="qr"></div></div>
+ <div class="c" id="chips" style="min-height:60px"></div><div class="c"><button class="btn m" id="st" disabled>Start Quizkrieg</button><p class="mute" id="hint">Waiting for at least 2 players…</p></div>`);
+ new QRCode($('#qr'),{text:url,width:230,height:230,colorDark:'#141226',colorLight:'#ffffff'});
+ G.poll=setInterval(async()=>{try{const j=await db(`rooms/${G.code}/join`)||{};
+  G.players=Object.entries(j).slice(0,10).map(([id,v])=>({id,name:v.name,topics:v.topics||[],score:0,hist:[]}));
+  $('#chips').innerHTML=G.players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('');
+  $('#st').disabled=G.players.length<2;$('#hint').textContent=G.players.length<2?'Waiting for at least 2 players…':G.players.length+' players ready';}catch(e){}},1500);
+ $('#st').onclick=()=>{clearInterval(G.poll);run()};
+}
+
+const pub=o=>G.solo?0:db(`rooms/${G.code}/pub`,'PUT',o).catch(()=>{});
+const board=()=>[...G.players].sort((a,b)=>b.score-a.score).map(p=>({id:p.id,name:p.name,score:p.score,d:G.deltas?G.deltas[p.id]:0}));
+const fail=e=>new Promise(r=>{scr(`<div class="card c"><h2>Question machine hiccup</h2><p class="err">${esc(e.message)}</p><p class="mute">Check the Gemini key and try again.</p><br><button class="btn" id="rt">Try again</button></div>`);$('#rt').onclick=r});
+
+async function run(){
+ while(G.round<G.total){
+  scr(`<div class="c"><h2 class="big" style="color:var(--y)">Get ready…</h2></div>`);pub({status:'loading'});
+  let q;for(;;){try{q=G.next?await G.next:await genQ();break}catch(e){G.next=null;await fail(e)}}
+  G.next=null;G.round++;await playRound(q);await reveal(q);
+ }
+ final();
+}
+
+function playRound(q){return new Promise(res=>{
+ const t0=Date.now();G.ans={};let done=false,tk,pl;
+ const fin=()=>{if(done)return;done=true;clearInterval(tk);clearInterval(pl);res()};
+ pub({status:'question',round:G.round,total:G.total,q:{text:q.question,options:q.options}});
+ scr(`<div class="top"><span>Round ${G.round} of ${G.total}</span><span id="cnt"></span></div><div class="bar"><i id="bar"></i></div><div class="q">${esc(q.question)}</div>
+ <div class="grid">${q.options.map((o,i)=>G.solo?`<button class="opt ${COL[i]}" data-i="${i}"><b>${L[i]}</b>${esc(o)}</button>`:`<div class="opt ${COL[i]}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div>
+ ${G.solo?'<div class="c"><button class="btn g sm" id="hold">Hold back (0 points)</button></div>':''}`);
+ const cnt=()=>{if(!G.solo)$('#cnt').textContent=Object.keys(G.ans).length+' / '+G.players.length+' answered'};cnt();
+ if(G.solo){document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{G.ans.solo=+b.dataset.i;fin()});$('#hold').onclick=()=>{G.ans.solo=-1;fin()}}
+ tk=setInterval(()=>{const e=(Date.now()-t0)/1000,bar=$('#bar');if(bar){bar.style.width=Math.max(0,100-e/T*100)+'%';bar.classList.toggle('hot',T-e<=8)}if(e>=T)fin()},100);
+ if(!G.solo)pl=setInterval(async()=>{try{const a=await db(`rooms/${G.code}/ans`)||{};for(const id in a)if(a[id].r===G.round)G.ans[id]=a[id].c;cnt();if(G.players.every(p=>G.ans[p.id]!==undefined))fin()}catch(e){}},1000);
+})}
+
+async function reveal(q){
+ G.deltas={};
+ G.players.forEach(p=>{const c=G.ans[p.id];let d=0,res='held back';
+  if(c!==undefined&&c>=0){if(c===q.correct){d=10;res='correct'}else{d=-3;res='wrong, chose "'+q.options[c]+'"'}}
+  p.score+=d;G.deltas[p.id]=d;p.hist.push({q:q.question,t:q.topic||'general',res})});
+ G.used.push(q.question);
+ pub({status:'reveal',round:G.round,total:G.total,correct:q.correct,scores:board()});
+ G.next=genQ();G.next.catch(()=>{});
+ const last=G.round>=G.total;
+ scr(`<div class="top"><span>Round ${G.round} of ${G.total}</span></div><div class="q" style="font-size:clamp(22px,3vw,38px)">${esc(q.question)}</div>
+ <div class="grid">${q.options.map((o,i)=>`<div class="opt ${COL[i]} ${i==q.correct?'right':'dim'}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div>
+ <div class="lb">${board().map((p,i)=>`<div class="lbr"><span class="rk">${i+1}</span><span class="n">${esc(p.name)}</span><span class="d ${p.d>0?'pos':p.d<0?'neg':'zero'}">${p.d>0?'+':''}${p.d}</span><span>${p.score}</span></div>`).join('')}</div>
+ <div class="c"><button class="btn sm ${G.solo?'m':'g'}" onclick="skip()">${last?'See final results':'Next question'}</button></div>`);
+ await wait(G.solo?Infinity:9000);
+}
+
+function final(){
+ const b=board(),cols=['var(--y)','#d6d6e7','#e08a45'],ord=[1,0,2].filter(i=>b[i]);
+ pub({status:'final',round:G.total,scores:b});
+ scr(`<div class="c"><h2 class="big" style="color:var(--y)">${b.length>1?esc(b[0].name)+' wins!':'Final score'}</h2></div>
+ <div class="pod">${ord.map(i=>`<div style="background:${cols[i]};height:${[230,170,130][i]}px">${i+1}<br>${esc(b[i].name)}<small>${b[i].score} pts</small></div>`).join('')}</div>
+ <div class="lb">${b.slice(3).map((p,i)=>`<div class="lbr"><span class="rk">${i+4}</span><span class="n">${esc(p.name)}</span><span>${p.score}</span></div>`).join('')}</div>
+ <div class="c"><button class="btn m" onclick="location.href=location.href.split('?')[0]">Play again</button></div>`);
+ const fire=()=>confetti({particleCount:90,spread:80,origin:{y:.6},colors:['#FFD23F','#06D6A0','#FF5964','#38B6FF','#9B5DE5']});
+ if(window.confetti&&!matchMedia('(prefers-reduced-motion:reduce)').matches){fire();setTimeout(fire,700);setTimeout(fire,1500)}
+}
+
+/* ---------- phone ---------- */
+const msg=(h,p)=>`<div class="card c"><h2 class="big" style="font-size:clamp(28px,8vw,48px)">${h}</h2><p class="mute">${p}</p></div>`;
+function phone(code){
+ let me=null;try{me=JSON.parse(store('qw_'+code))}catch(e){}
+ if(!me)return phoneJoin(code);
+ let key='',myC=null,pt=null;
+ const tick=async()=>{let s;try{s=await db(`rooms/${code}/pub`)}catch(e){return}
+  if(!s)return scr(msg('Room closed','Ask the host for a fresh QR code.'));
+  const k=s.status+(s.round||'');if(k===key)return;key=k;clearInterval(pt);
+  if(s.status==='lobby')scr(msg(`You're in, ${esc(me.name)}!`,'Watch the TV. The host will start the game.'));
+  else if(s.status==='loading')scr(msg('Get ready…','Next question is on its way.'));
+  else if(s.status==='question'){myC=null;const t0=Date.now();
+   scr(`<div class="top"><span>Round ${s.round} of ${s.total}</span></div><div class="bar"><i id="bar"></i></div><div class="pad">${COL.map((c,i)=>`<button class="opt ${c}" data-i="${i}">${L[i]}</button>`).join('')}</div><button class="btn g" id="hold">Hold back (0 points)</button>`);
+   pt=setInterval(()=>{const e=(Date.now()-t0)/1000,b=$('#bar');if(b){b.style.width=Math.max(0,100-e/T*100)+'%';b.classList.toggle('hot',T-e<=8)}},100);
+   const send=c=>{myC=c;db(`rooms/${code}/ans/${me.id}`,'PUT',{r:s.round,c}).catch(()=>{});scr(msg(c<0?'Holding back':'Locked in: '+L[c],'Eyes on the TV.'))};
+   document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>send(+b.dataset.i));$('#hold').onclick=()=>send(-1);}
+  else if(s.status==='reveal'){const sc=s.scores||[],i=sc.findIndex(p=>p.id===me.id),m=sc[i]||{d:0,score:0};
+   const ok=m.d>0,txt=m.d>0?'Correct!':m.d<0?'Wrong':'Held back';
+   scr(`<div class="card c"><h2 class="big ${m.d>0?'pos':m.d<0?'neg':'zero'}">${txt}</h2><div class="big">${m.d>0?'+':''}${m.d}</div><p class="mute">Answer was ${L[s.correct]}. You have ${m.score} pts, ranked ${i+1} of ${sc.length}.</p></div>`)}
+  else if(s.status==='final'){const sc=s.scores||[],i=sc.findIndex(p=>p.id===me.id);
+   scr(msg(i==0?'You won!':'Game over',`You finished ${i+1} of ${sc.length} with ${(sc[i]||{}).score} pts.`));
+   if(i==0&&window.confetti)confetti({particleCount:120,spread:90,origin:{y:.6}})}
+ };
+ tick();setInterval(tick,1000);
+}
+function phoneJoin(code){
+ scr(`<div class="c"><div class="logo" style="font-size:clamp(36px,12vw,64px)">Quizkrieg <span>Wit</span></div><p class="mute">Room ${esc(code)}</p></div><div class="card form">
+ <div><label>Your name</label><input id="nm" maxlength="14"></div>${[1,2,3].map(i=>`<div><label>Secret topic ${i} (only you see this)</label><input class="tp" maxlength="40" placeholder="e.g. space, 80s music"></div>`).join('')}
+ <p class="err" id="e"></p><button class="btn m" id="go">Join game</button></div>`);
+ $('#go').onclick=async()=>{const nm=$('#nm').value.trim(),tp=[...document.querySelectorAll('.tp')].map(i=>i.value.trim()),e=$('#e');
+  if(!nm||tp.some(t=>!t))return e.textContent='Add your name and all 3 topics.';
+  try{const s=await db(`rooms/${code}/pub`);if(!s)return e.textContent='Room not found. Check the code.';if(s.status!=='lobby')return e.textContent='That game has already started.';
+   const j=await db(`rooms/${code}/join`)||{};if(Object.keys(j).length>=10)return e.textContent='Room is full (10 players).';
+   const id='p'+Math.random().toString(36).slice(2,9);await db(`rooms/${code}/join/${id}`,'PUT',{name:nm,topics:tp});
+   store('qw_'+code,JSON.stringify({id,name:nm}));phone(code)}catch(x){e.textContent='Could not connect. Try again.'}};
+}
+
+const room=new URLSearchParams(location.search).get('room');
+room?phone(room.toUpperCase().slice(0,4)):home();
+</script></body></html>
