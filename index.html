@@ -68,8 +68,8 @@ Rules: exactly one correct answer, believable distractors, vary the correct inde
 ABSOLUTE RULE: no questions about football/soccer, clubs, leagues, World Cup, managers or footballers, even if a player lists it as an interest. Pick another topic instead.
 DIFFICULTY: Round 1 is balanced "Mid" pub-quiz level. If players have mostly been scoring correct answers, raise difficulty. If they are getting answers wrong or holding back, lower it to accessible trivia.
 STEALTH CATCH-UP: Lean toward a secret interest of a trailing player (lower rank/score), or move from a sub-topic they answered correctly to an adjacent one (e.g. correct on Henry VIII -> later Tudor England). Give the runaway leader a tougher angle or a blind spot (topics they have missed or never listed). Rotate across players so everyone gets a turn.`;
-async function gemini(prompt){
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:1}})});
+async function gemini(prompt,m){
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:1}})});
  const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||'Gemini error '+r.status);
  return JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,''));
 }
@@ -79,7 +79,18 @@ function brief(){
  return `Round ${G.round+1} of ${G.total}.${G.round?'':' Start at balanced Mid difficulty.'}\nSecret player dossier:\n${dos}\nQuestions already asked:\n${G.used.map(u=>'- '+u).join('\n')||'none'}`;
 }
 const valid=q=>q&&q.question&&Array.isArray(q.options)&&q.options.length==4&&[0,1,2,3].includes(Number(q.correct))&&!BAD.test(q.question+' '+q.options.join(' '))&&!G.used.includes(q.question);
-async function genQ(){let last;for(let i=0;i<3;i++){try{const q=await gemini(brief());q.correct=Number(q.correct);if(valid(q))return q}catch(e){last=e}}throw last||new Error('No usable question came back')}
+let POOL=[];
+async function backupQ(){
+ if(POOL.length<3){const j=await(await fetch('https://opentdb.com/api.php?amount=50&type=multiple&encode=url3986')).json();
+  POOL=POOL.concat((j.results||[]).map(x=>{const d=decodeURIComponent,a=[...x.incorrect_answers,x.correct_answer].map(d),c=d(x.correct_answer);a.sort(()=>Math.random()-.5);return{question:d(x.question),options:a,correct:a.indexOf(c),topic:d(x.category)}}))}
+ const w=new Set(G.players.flatMap(p=>p.topics).join(' ').toLowerCase().split(/\W+/).filter(s=>s.length>3));
+ const ok=POOL.filter(q=>valid(q)),hit=ok.filter(q=>(q.question+' '+q.topic).toLowerCase().split(/\W+/).some(s=>w.has(s)));
+ const q=(hit.length?hit:ok)[Math.random()*(hit.length||ok.length)|0];
+ if(!q)throw new Error('Backup pool empty');
+ POOL=POOL.filter(x=>x!==q);return q}
+async function genQ(){let last;const M=['gemini-3.5-flash-lite','gemini-flash-latest'];for(let i=0;i<4;i++){try{const q=await gemini(brief(),M[i%2]);q.correct=Number(q.correct);if(valid(q))return q}catch(e){last=e}await sleep(1500*(i+1))}
+ try{return await backupQ()}catch(e){}
+ throw last||new Error('No usable question came back')}
 
 /* ---------- screens ---------- */
 function home(){scr(`<div class="c"><div class="logo">Quizkrieg <span>Wit</span></div><p class="tag">Better Think Quick.</p></div>
@@ -120,7 +131,7 @@ async function lobby(){
 
 const pub=o=>G.solo?0:db(`rooms/${G.code}/pub`,'PUT',o).catch(()=>{});
 const board=()=>[...G.players].sort((a,b)=>b.score-a.score).map(p=>({id:p.id,name:p.name,score:p.score,d:G.deltas?G.deltas[p.id]:0}));
-const fail=e=>new Promise(r=>{scr(`<div class="card c"><h2>Question machine hiccup</h2><p class="err">${esc(e.message)}</p><p class="mute">Check the Gemini key and try again.</p><br><button class="btn" id="rt">Try again</button></div>`);$('#rt').onclick=r});
+const fail=e=>new Promise(r=>{scr(`<div class="card c"><h2>Question machine hiccup</h2><p class="err">${esc(e.message)}</p><p class="mute">Gemini may be busy, or the key may be wrong. Try again in a moment.</p><br><button class="btn" id="rt">Try again</button></div>`);$('#rt').onclick=r});
 
 async function run(){
  while(G.round<G.total){
